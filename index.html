@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NRO Tracker">
-<title>NRO Tracker</title>
+<title>NRO Tracker · PMC</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Design system. Layout idea: quiet white surfaces on a cool grey page, one blue, one orange accent;
@@ -393,6 +393,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:380px){.form{grid-template-columns:1fr} .kpi{flex-direction:column;gap:6px} .stp{flex-basis:88px}}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 @media print{.side,.top,.head,.toast,.busy,.fab{display:none !important}.app{display:block}.content{padding:0;max-width:none}.letter{box-shadow:none;max-width:none;font-size:12pt;color:#000;padding:0}body{background:#fff}}
+
+/* ---- v3.0 registers, documents, reports ---- */
+.hero-btns{display:flex;gap:6px;align-self:flex-start;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.mdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.mdays div{background:var(--soft);border-radius:10px;padding:8px 10px} .mdays span{display:block;font-size:12px;color:var(--muted)} .mdays b{font-size:18px}
+.rt td.wrap{white-space:normal;min-width:180px;max-width:360px}
+.fs{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 0} .fs legend{font-weight:600;font-size:13px;padding:0 6px;color:var(--ink2)}
+.form.nums{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))} .form.nums label{font-size:12.5px}
+.doc-cat{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:14px 16px 4px;border-top:1px solid var(--line)}
+.rfld{display:flex;flex-direction:column;gap:6px;font-weight:600;margin:10px 0} .rfld select{width:100%}
+#imp-text{width:100%;margin:10px 0;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.chk{display:flex!important;flex-direction:row!important;gap:8px;align-items:flex-start;font-size:13px;font-weight:400;color:var(--ink2);margin:4px 0 10px} .chk input{margin-top:3px;flex:none;width:auto;min-height:0} .chk span{flex:1}
+.g-sum{flex-wrap:wrap}
+@media (max-width:760px){.hero-btns .btn span{display:none} .hero-btns .btn{width:38px;padding:0} .form.nums{grid-template-columns:1fr 1fr} .rt td.wrap{min-width:0}}
 </style>
 </head>
 <body>
@@ -400,7 +414,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <div id="full" hidden></div>
 <div class="app" id="app" hidden>
   <aside class="side">
-    <div class="logo"><i>NRO</i><div><b>NRO Tracker</b><span>Belgaum Retail Territory</span></div></div>
+    <div class="logo"><i>NRO</i><div><b>NRO Tracker</b><span>PMC · Belgaum Retail Territory</span></div></div>
     <nav class="nav" id="nav" aria-label="Main"></nav>
     <div class="side-foot" id="foot"></div>
   </aside>
@@ -412,6 +426,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <div id="fab"></div>
 <div id="ovl"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?v=2.5"></script>
+<script src="firebase-config.js?v=3.0" defer></script>
+<script src="app.bundle.js?v=3.0" defer></script>
 </body>
 </html>

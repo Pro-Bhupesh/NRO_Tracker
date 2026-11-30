@@ -1,5 +1,6 @@
 // Data layer. Uses Firebase when firebase-config.js is filled in, otherwise a local demo store.
-import { firebaseConfig } from "./firebase-config.js";
+// firebase-config.js is loaded as a plain script before the app and sets window.NRO_FIREBASE_CONFIG
+const firebaseConfig = window.NRO_FIREBASE_CONFIG || {};
 import { ACTS, ID_DOMAIN } from "./data.js?v=2.5";
 
 export const DEMO = !firebaseConfig.apiKey;

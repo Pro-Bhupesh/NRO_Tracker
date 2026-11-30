@@ -1,6 +1,6 @@
-import { PHASES, OWN, ACTS, SALES_GROUPS, DISTRICTS, DRAW_SLOTS, TERRITORY, LETTER_PREFIX, TARGET_DAYS, STALL_DAYS, UPDATE_DAYS_PER_WEEK, SITE_RADIUS_M, APP_VERSION, UPDATE_DAY_NEEDS_PHOTO, GANTT, GANTT_DAYS } from "./data.js?v=2.5";
-import { DRAW_LIB, DRAW_BASE, ACT_LIB } from "./drawings.js?v=2.5";
-import { initStore, DEMO, DEL, blankActs } from "./store.js?v=2.5";
+import { PHASES, OWN, ACTS, SALES_GROUPS, DISTRICTS, DRAW_SLOTS, TERRITORY, LETTER_PREFIX, TARGET_DAYS, STALL_DAYS, UPDATE_DAYS_PER_WEEK, SITE_RADIUS_M, APP_VERSION, UPDATE_DAY_NEEDS_PHOTO, GANTT, GANTT_DAYS, TRADES, MACHINES, WEATHER, MATERIALS, HIND_BY, TESTS, DOC_CATS, DPR_GAP_DAYS, FORMATS, PMC1_SITES } from "./data.js?v=3.0";
+import { DRAW_LIB, DRAW_BASE, ACT_LIB } from "./drawings.js?v=3.0";
+import { initStore, DEMO, DEL, blankActs } from "./store.js?v=3.0";
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -21,7 +21,7 @@ const ERR = { "auth/invalid-credential": "Wrong User ID or password", "auth/wron
 /* ---------- state ---------- */
 let store, me = null, sites = [], users = [], letters = [], std = [], visitsAll = [];
 const sub = {}; // per-site loaded sub-collections
-const R = { tab: "dash", siteId: null, sub: "acts", week: weekStart(today()), fEO: "", letter: null, q: "", fs: "", fc: "", sort: "name", af: "", dp: [], dq: "" };
+const R = { tab: "dash", siteId: null, sub: "acts", week: weekStart(today()), fEO: "", letter: null, q: "", fs: "", fc: "", sort: "name", af: "", dp: [], dq: "", reg: "mat", rsite: "" };
 const L = { siteId: "", act: 0, type: "Delay", obs: "" };
 
 const isAdmin = () => me.role === "admin";
@@ -62,6 +62,10 @@ const ICONS = {
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
   check: '<path d="M20 6 9 17l-5-5"/>', edit: '<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>', upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>', inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+  book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/>',
+  print: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  sheet: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  reports: '<path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>', folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>', trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/>', sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -114,8 +118,8 @@ async function refresh() {
   if (R.tab === "draw") std = await store.topList("std");
   if (R.tab === "visits") { visitsAll = []; for (const s of sites) (await store.subList(s.id, "visits", 10)).forEach(v => visitsAll.push({ ...v, site: s.name })); visitsAll.sort((a, b) => b.ts.localeCompare(a.ts)); }
   if (R.tab === "sites" && R.siteId && site(R.siteId)) {
-    const name = { acts: null, photos: "updates", log: "updates", visits: "visits", meas: "meas", mom: "mom", draw: null }[R.sub];
-    if (name) (sub[R.siteId] = sub[R.siteId] || {})[name] = await store.subList(R.siteId, name);
+    const need = { photos: ["updates"], log: ["updates"], visits: ["visits"], meas: ["meas"], mom: ["mom"], daily: ["daily"], reg: ["mat", "hind", "test"], docs: ["docs"] }[R.sub] || [];
+    for (const name of need) (sub[R.siteId] = sub[R.siteId] || {})[name] = await store.subList(R.siteId, name, 500);
   } else if (R.tab === "sites") R.siteId = null;
 }
 async function go(patch, mode = "push") {
@@ -139,7 +143,7 @@ function vAuth() {
     </div>
     <form class="dlg card" data-f="login"><div class="pad">${CRANE}
     <div class="hname sm"><b>NRO</b> Tracker</div>
-    <p class="note center">${TERRITORY}</p>
+    <p class="note center">${TERRITORY} · PMC site records</p>
     ${DEMO ? `<p class="note center">Demo mode: Firebase is not configured yet. There are no sites; anything you add is kept only in this browser. Enter as:</p>
       <div class="row center">${[["admin", "Admin"], ["eo2", "EO"], ["pmc1", "PMC"], ["tm", "TM"]].map(u => `<button type="button" class="btn ghost" data-a="demo" data-v="${u[0]}">${u[1]}</button>`).join("")}</div>
       <p class="note center"><button type="button" class="link" data-a="resetdemo">Reset demo data</button></p>`
@@ -160,6 +164,10 @@ function attention() {
     const u = updInWeek(s, ws).length; if (u < UPDATE_DAYS_PER_WEEK) ex.push(["warn", s, `${u} of ${UPDATE_DAYS_PER_WEEK} update days this week`]);
     DRAW_SLOTS.forEach(d => { if (!(s.draw && s.draw[d[0]])) ex.push(["warn", s, `${d[1]} not uploaded`]); });
     if (!s.sg || !s.soName) ex.push(["warn", s, "Sales group or SO not mapped"]);
+    const rg = s.reg || {};
+    if (rg.hindOpen) ex.push(["bad", s, `${rg.hindOpen} open hindrance${rg.hindOpen > 1 ? "s" : ""}${rg.hindOldest ? ", oldest since " + fmt(rg.hindOldest) + " (" + diff(today(), rg.hindOldest) + " days)" : ""}`]);
+    if (rg.testFail) ex.push(["bad", s, `${rg.testFail} failed test${rg.testFail > 1 ? "s" : ""} on record`]);
+    if (s.startDate && diff(today(), s.startDate) > DPR_GAP_DAYS && (!rg.dprLast || diff(today(), rg.dprLast) > DPR_GAP_DAYS)) ex.push(["warn", s, rg.dprLast ? `No daily report since ${fmt(rg.dprLast)}` : "No daily progress report entered yet"]);
   });
   ex.sort((a, b) => (a[0] === "bad" ? 0 : 1) - (b[0] === "bad" ? 0 : 1));
   return ex;
@@ -171,7 +179,7 @@ const stKey = s => s.status === "commissioned" ? "done" : (health(s)[0] || "none
 function baseList() { return R.tab === "dash" ? sites.filter(s => s.status !== "commissioned") : sites; }
 function filtered() {
   const q = R.q.trim().toLowerCase();
-  return baseList().filter(s => (!q || [s.name, s.place, s.district, s.eoName, s.soName, s.contractor, s.dealer, s.wbse].some(v => String(v || "").toLowerCase().includes(q))) && (!R.fs || stKey(s) === R.fs) && (!R.fc || s.cat === R.fc) && (!R.fEO || s.eoName === R.fEO)).sort(SORTS[R.sort][1]);
+  return baseList().filter(s => (!q || [s.name, s.place, s.district, s.eoName, s.soName, s.contractor, s.dealer, s.wbse, s.cc].some(v => String(v || "").toLowerCase().includes(q))) && (!R.fs || stKey(s) === R.fs) && (!R.fc || s.cat === R.fc) && (!R.fEO || s.eoName === R.fEO)).sort(SORTS[R.sort][1]);
 }
 function projectCard(s) {
   const h = health(s), o = overall(s), ws = weekStart(today()), done = s.status === "commissioned";
@@ -191,7 +199,7 @@ function plistHtml() {
 function projectTools() {
   const b = baseList(), cnt = k => b.filter(s => stKey(s) === k).length, eos = uniq(b.map(s => s.eoName).filter(Boolean));
   const st = [["", "All", b.length], ["ok", "On track", cnt("ok")], ["warn", "At risk", cnt("warn")], ["bad", "Delayed", cnt("bad")]]; if (R.tab === "sites") st.push(["done", "Commissioned", cnt("done")]);
-  return `<div class="tools"><label class="search">${ic("search")}<input type="search" data-i="q" value="${esc(R.q)}" placeholder="Search site, place, EO, SO, contractor" aria-label="Search projects"></label>
+  return `<div class="tools"><label class="search">${ic("search")}<input type="search" data-i="q" value="${esc(R.q)}" placeholder="Search site, CC code, place, EO, SO, contractor" aria-label="Search projects"></label>
     <div class="tools-r"><select data-c="fcat" aria-label="Category">${opt("", "CC and DC", R.fc)}${opt("CC", "CC only", R.fc)}${opt("DC", "DC only", R.fc)}</select>${eos.length > 1 ? `<select data-c="feo" aria-label="EO"><option value="">All EOs</option>${eos.map(e => opt(e, e, R.fEO)).join("")}</select>` : ""}<select data-c="sort" aria-label="Sort by">${Object.keys(SORTS).map(k => opt(k, "Sort: " + SORTS[k][0], R.sort)).join("")}</select></div></div>${fchips("fstat", R.fs, st)}`;
 }
 const newBtn = () => canEdit() ? `<button class="btn d-only" data-a="siteform">${ic("plus")}New NRO</button>` : "";
@@ -216,7 +224,8 @@ function vSiteList() { return head("", newBtn(), newFab()) + `${projectTools()}<
 
 function vSite() {
   const s = site(R.siteId), mk = canMake(s), h = health(s), d = sub[s.id] || {}, o = overall(s), done = s.status === "commissioned";
-  const tabs = [["acts", "Activities"], ["gantt", "Bar chart"], ["photos", "Photos"], ["visits", "Visits"], ["meas", "Measurements"], ["mom", "MoM"], ["draw", `Drawings ${drawCount(s)}/${DRAW_SLOTS.length}`], ["log", "Update log"]];
+  const rg = s.reg || {};
+  const tabs = [["acts", "Activities"], ["gantt", "Bar chart"], ["daily", "Daily report"], ["reg", `Registers${rg.hindOpen || rg.testFail ? " •" : ""}`], ["photos", "Photos"], ["visits", "Visits"], ["meas", "Measurements"], ["mom", "MoM"], ["draw", `Drawings ${drawCount(s)}/${DRAW_SLOTS.length}`], ["docs", `Documents${rg.docs ? " " + rg.docs : ""}`], ["log", "Update log"]];
   const target = s.startDate ? addDays(s.startDate, (s.targetDays || TARGET_DAYS) - 1) : "";
   let body = "";
   if (R.sub === "acts") {
@@ -228,6 +237,9 @@ function vSite() {
       <div class="acts">${show.map(i => { const x = s.acts[i], sd = stalledDays(s, i); return `<div class="act ${mk ? "tap" : ""} s-${x.s}" ${mk ? `data-a="actform" data-v="${i}" tabindex="0" role="button"` : ""}><span class="act-n">${i}</span><div class="act-m"><b>${esc(actName(i))}</b><div class="act-meta"><span class="own o-${owner(s, i)}">${OWN[owner(s, i)]}</span>${x.chg && "CW".includes(x.s) ? `<span>${x.s === "C" ? "Completed" : "Updated"} ${fmt(x.chg)}</span>` : ""}</div>${x.note ? `<p class="act-note">${esc(x.note)}</p>` : ""}${x.s === "W" ? `<div class="meter"><i style="width:${x.p}%"></i></div>` : ""}</div><div class="act-r">${sd ? chip("bad", `Stalled ${sd}d`) : stChip(x)}${x.s === "W" ? `<b>${x.p}%</b>` : ""}${canEdit() ? `<button class="ibtn sm" data-a="scopeform" data-v="${i}" aria-label="Change scope of ${esc(actName(i))}">${ic("sliders")}</button>` : ""}</div></div>`; }).join("")}</div></details>`; }).join("") || empty("search", "No activities in this view", "Choose another filter.")}`;
   }
   if (R.sub === "gantt") body = vGantt(s);
+  if (R.sub === "daily") body = vDaily(s);
+  if (R.sub === "reg") body = vReg(s);
+  if (R.sub === "docs") body = vDocs(s);
   if (R.sub === "photos") { const ph = (d.updates || []).filter(u => u.photo); body = `<section class="panel"><div class="ptitle"><h2>Photo timeline</h2>${mk ? `<button class="btn sm" data-a="photoform">${ic("camera")}Add photo</button>` : ""}</div><div class="pad">${ph.length ? `<div class="photos">${ph.map(u => `<div class="phw">${photoCard({ url: u.photo.url, act: u.act, date: u.date })}${canEdit() ? `<button class="ph-del" data-a="delphoto" data-v="${u.id}" aria-label="Delete photo of ${esc(actName(u.act))}, ${fmt(u.date)}">${ic("trash")}</button>` : ""}</div>`).join("")}</div>` : empty("image", "No photos yet", "Photos added with progress updates appear here.")}</div></section>`; }
   if (R.sub === "visits") { const open = (d.visits || []).find(v => !v.outAt && v.date === today() && v.uid === me.uid); body = `<section class="panel"><div class="ptitle"><h2>Site visits</h2>${mk ? (open ? `<button class="btn accent sm" data-a="checkout" data-v="${open.id}">Check out</button>` : `<button class="btn sm" data-a="checkin">${ic("pin")}Check in at site</button>`) : ""}</div>${(d.visits || []).length ? `<div class="tw"><table class="rt"><thead><tr><th>Date</th><th>By</th><th>In</th><th>Out</th><th>Location check</th><th>Present</th><th>Remarks</th></tr></thead><tbody>${d.visits.map(v => `<tr><td>${fmtY(v.date)}</td><td>${esc(v.name)}</td><td>${esc(v.inAt)}</td><td>${esc(v.outAt || "Open")}</td><td>${v.atSite === true ? chip("ok", "At site") : v.atSite === false ? chip("bad", `${v.dist} m away`) : chip("", "Not verified")}</td><td>${esc(v.present || "")}</td><td>${esc(v.remarks || "")}</td></tr>`).join("")}</tbody></table></div>` : empty("pin", "No visits recorded", "A visit is recorded when the PMC checks in at site.")}${s.lat == null ? `<p class="hint">Site coordinates are not set, so check-ins cannot be verified. The EO can add them in Edit.</p>` : ""}</section>`; }
   if (R.sub === "meas") body = `<section class="panel"><div class="ptitle"><h2>Measurements</h2>${mk ? `<button class="btn sm" data-a="measform">${ic("plus")}Add</button>` : ""}</div>${(d.meas || []).length ? `<div class="tw"><table class="rt"><thead><tr><th>BOQ item</th><th class="n">Nos</th><th class="n">L</th><th class="n">B</th><th class="n">D</th><th class="n">Measured</th><th class="n">BOQ qty</th><th>Check</th><th></th></tr></thead><tbody>${d.meas.map(m => { const q = m.n * m.l * m.b * m.d; return `<tr><td>${esc(m.item)}</td><td class="n">${m.n}</td><td class="n">${m.l}</td><td class="n">${m.b}</td><td class="n">${m.d}</td><td class="n">${q.toFixed(2)} ${esc(m.unit)}</td><td class="n">${m.boq ? m.boq + " " + esc(m.unit) : ""}</td><td>${!m.boq ? chip("", "No BOQ qty") : q > m.boq ? chip("bad", "Over by " + (q - m.boq).toFixed(2)) : chip("ok", "Within BOQ")}</td><td>${mk ? `<button class="btn ghost sm" data-a="delmeas" data-v="${m.id}">Delete</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : empty("inbox", "No measurements yet", "Measurements are recorded against BOQ items for contractor-scope work.")}</section>`;
@@ -235,9 +247,9 @@ function vSite() {
   if (R.sub === "draw") body = `<section class="panel"><div class="ptitle"><h2>Site-specific drawings</h2></div><ul class="docs">${DRAW_SLOTS.map(([k, n]) => { const x = s.draw && s.draw[k]; return `<li><div class="doc-i ${x ? "" : "miss"}">${ic("draw")}</div><div class="doc-m"><b>${n}</b><span>${x ? `Revision R${x.rev} · ${esc(x.by)}, ${fmt(x.date)}` : "Not uploaded yet"}${x && x.hist && x.hist.length ? " · earlier: " + x.hist.map(o => `<a href="${esc(o.url)}" target="_blank" rel="noopener">R${o.rev}</a>`).join(", ") : ""}</span></div><div class="row">${x && x.url ? `<a class="btn ghost sm" href="${esc(x.url)}" target="_blank" rel="noopener">Open</a>` : ""}${mk ? `<button class="btn sm ${x ? "ghost" : ""}" data-a="drawform" data-v="${k}">${ic("upload")}${x ? "New revision" : "Upload"}</button>` : ""}</div></li>`; }).join("")}</ul></section>`;
   if (R.sub === "log") body = `<section class="panel"><div class="ptitle"><h2>Update log</h2><span class="note">Newest first</span></div>${(d.updates || []).length ? `<div class="tw"><table class="rt"><thead><tr><th>Activity</th><th>Date</th><th>Entry</th><th>Note</th><th>By</th><th>Photo</th><th>EO review</th></tr></thead><tbody>${d.updates.map(u => `<tr><td>${u.act ? u.act + ". " + esc(actName(u.act)) : "All activities"}</td><td>${fmt(u.date)}</td><td>${esc(u.to || "Photo only")}</td><td>${esc(u.note || "")}</td><td>${esc(u.name)}</td><td>${u.photo ? `<a href="${esc(u.photo.url)}" target="_blank" rel="noopener">View</a>` : u.photoDeleted ? `<span class="note">Deleted by ${esc(u.photoDeleted.by)}</span>` : ""}</td><td>${u.chk ? chip("ok", "Reviewed by " + u.chk.by) : isEO() ? `<button class="btn ghost sm" data-a="review" data-v="${u.id}">Mark reviewed</button>` : chip("", "Not reviewed")}</td></tr>`).join("")}</tbody></table></div>` : empty("inbox", "No entries yet", "Every progress update by the PMC is listed here.")}</section>`;
   return head(`<button class="crumb-b d-only" data-a="back">${ic("back")}Projects</button>`, "") + `
-    <section class="hero st-${done ? "ok" : h[0] || "none"}"><div class="hero-main">${ring(o)}<div class="hero-t"><h2>${esc(s.name)}</h2><span>${esc(s.place)}${s.district ? ", " + esc(s.district) : ""}</span><div class="pc-tags"><span class="tag">${s.cat}</span>${done ? chip("ok", "Commissioned") : chip(h[0], h[1])}</div></div>${canEdit() ? `<button class="btn ghost sm hero-edit" data-a="siteform" data-v="${s.id}">${ic("edit")}<span>Edit</span></button>` : ""}</div>
-    <div class="hero-stats"><div><span>Contractor scope</span><b>${byOwner(s, "C")}%</b><div class="meter"><i style="width:${byOwner(s, "C")}%"></i></div></div><div><span>Dealer scope</span><b>${byOwner(s, "D")}%</b><div class="meter"><i style="width:${byOwner(s, "D")}%"></i></div></div><div><span>Project day</span><b>${dayNo(s)} <small>of ${s.targetDays || TARGET_DAYS}</small></b></div><div><span>Target completion</span><b>${fmtY(target) || "Not set"}</b></div></div>
-    <details class="hero-more"><summary>Site details${ic("down")}</summary><div class="facts"><div><span>EO</span>${esc(s.eoName || "Not mapped")}</div><div><span>SO</span>${esc(s.soName || "Not mapped")}</div><div><span>PMC</span>${esc(s.pmcName || "Not assigned")}</div><div><span>Sales group</span>${esc(s.sg || "Not mapped")}</div><div><span>Dealer</span>${esc(s.dealer || "Not entered")}</div><div><span>Contractor</span>${esc(s.contractor || "Not entered")}</div><div><span>WBSE</span>${esc(s.wbse || "Not entered")}</div><div><span>Work started</span>${fmtY(s.startDate) || "Not entered"}</div></div></details></section>
+    <section class="hero st-${done ? "ok" : h[0] || "none"}"><div class="hero-main">${ring(o)}<div class="hero-t"><h2>${esc(s.name)}</h2><span>${esc(s.place)}${s.district ? ", " + esc(s.district) : ""}</span><div class="pc-tags"><span class="tag">${s.cat}</span>${done ? chip("ok", "Commissioned") : chip(h[0], h[1])}</div></div><div class="hero-btns"><button class="btn ghost sm" data-a="recmenu" title="Site record book">${ic("book")}<span>Record book</span></button>${canEdit() ? `<button class="btn ghost sm" data-a="siteform" data-v="${s.id}">${ic("edit")}<span>Edit</span></button>` : ""}</div></div>
+    <div class="hero-stats"><div><span>Contractor scope</span><b>${byOwner(s, "C")}%</b><div class="meter"><i style="width:${byOwner(s, "C")}%"></i></div></div><div><span>Dealer scope</span><b>${byOwner(s, "D")}%</b><div class="meter"><i style="width:${byOwner(s, "D")}%"></i></div></div>${done && s.commDate ? `<div><span>Work started</span><b>${fmtY(s.startDate) || "Not recorded"}</b></div><div><span>Commissioned on</span><b>${fmtY(s.commDate)}</b></div>` : `<div><span>Project day</span><b>${dayNo(s)} <small>of ${s.targetDays || TARGET_DAYS}</small></b></div><div><span>Target completion</span><b>${fmtY(target) || "Not set"}</b></div>`}</div>
+    <details class="hero-more"><summary>Site details${ic("down")}</summary><div class="facts"><div><span>EO</span>${esc(s.eoName || "Not mapped")}</div><div><span>SO</span>${esc(s.soName || "Not mapped")}</div><div><span>PMC</span>${esc(s.pmcName || "Not assigned")}</div><div><span>Sales group</span>${esc(s.sg || "Not mapped")}</div><div><span>Dealer</span>${esc(s.dealer || "Not entered")}</div><div><span>Contractor</span>${esc(s.contractor || "Not entered")}</div><div><span>WBSE</span>${esc(s.wbse || "Not entered")}</div><div><span>Work started</span>${fmtY(s.startDate) || "Not entered"}</div><div><span>CC code</span>${esc(s.cc || "Not entered")}</div><div><span>Sales area</span>${esc(s.salesArea || "Not entered")}</div><div><span>Format</span>${esc(s.format || "Not entered")}</div>${s.commDate ? `<div><span>Commissioned on</span>${fmtY(s.commDate)}</div>` : ""}</div></details></section>
     <section class="stepper" aria-label="Project phases">${PHASES.map((ph, pi) => { const pp = phasePct(s, pi) || 0; return `<div class="stp ${pp === 100 ? "done" : pp > 0 ? "on" : ""}"><span class="stp-d">${pp === 100 ? ic("check") : pi + 1}</span><b>${ph[0]}</b><i>${pp}%</i></div>`; }).join("")}</section>
     <div class="subtabs" role="tablist">${tabs.map(x => `<button role="tab" aria-selected="${R.sub === x[0]}" data-a="sub" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>${body}`;
 }
@@ -337,18 +349,18 @@ function vUsers() {
 }
 
 /* ---------- shell ---------- */
-const TITLES = { dash: "Overview", sites: "Projects", visits: "Site visits", draw: "Drawings", letters: "Letters", users: "Users" };
+const TITLES = { dash: "Overview", sites: "Projects", visits: "Site visits", draw: "Drawings", letters: "Letters", reports: "Reports", users: "Users" };
 let navMini = false, lastKey = ""; try { navMini = localStorage.getItem("nro-nav-mini") === "1"; } catch (e) { }
 const skeleton = () => `<div class="skel-row">${"<div class='skel k'></div>".repeat(4)}</div><div class="skel b"></div><div class="skel b"></div>`;
 function render() {
   const app = $("app"), full = $("full");
   if (!me || me.role === "pending") { app.hidden = true; full.hidden = false; $("fab").innerHTML = ""; full.innerHTML = me ? vPending() : vAuth(); return; }
   app.hidden = false; full.hidden = true; full.innerHTML = ""; app.classList.toggle("mini", navMini);
-  const inSite = R.tab === "sites" && R.siteId && site(R.siteId), inLetter = R.tab === "letters" && R.letter, more = ["draw", "letters", "users"].includes(R.tab);
-  const tabs = [["dash", "Overview", ""], ["sites", "Projects", ""], ["visits", "Visits", ""], ["draw", "Drawings", "d-only"], ["letters", "Letters", "d-only"]]; if (isAdmin()) tabs.push(["users", "Users", "d-only"]);
+  const inSite = R.tab === "sites" && R.siteId && site(R.siteId), inLetter = R.tab === "letters" && R.letter, more = ["draw", "letters", "reports", "users"].includes(R.tab);
+  const tabs = [["dash", "Overview", ""], ["sites", "Projects", ""], ["visits", "Visits", ""], ["draw", "Drawings", "d-only"], ["letters", "Letters", "d-only"], ["reports", "Reports", "d-only"]]; if (isAdmin()) tabs.push(["users", "Users", "d-only"]);
   $("nav").innerHTML = tabs.map(t => `<button class="${t[2]}" ${R.tab === t[0] ? 'aria-current="page"' : ""} data-a="tab" data-v="${t[0]}" title="${t[1]}"><span class="ni">${ic(t[0])}</span><span class="nl">${t[1]}</span></button>`).join("") + `<button class="m-only" ${more ? 'aria-current="page"' : ""} data-a="more"><span class="ni">${ic("more")}</span><span class="nl">More</span></button>`;
   topAct = ""; topFab = "";
-  const html = R.tab === "dash" ? vDash() : R.tab === "sites" ? (inSite ? vSite() : vSiteList()) : R.tab === "visits" ? vVisits() : R.tab === "draw" ? vDraw() : R.tab === "letters" ? vLetters() : vUsers();
+  const html = R.tab === "dash" ? vDash() : R.tab === "sites" ? (inSite ? vSite() : vSiteList()) : R.tab === "visits" ? vVisits() : R.tab === "draw" ? vDraw() : R.tab === "letters" ? vLetters() : R.tab === "reports" ? vReports() : vUsers();
   $("top").innerHTML = `${inSite || inLetter ? `<button class="ibtn m-only" data-a="${inLetter ? "letterback" : "back"}" aria-label="Back">${ic("back")}</button>` : ""}<h1>${inSite ? "Project" : inLetter ? "Letter" : TITLES[R.tab]}</h1>${DEMO ? `<span class="demo-tag">Demo</span>` : ""}${topAct}<button class="avatar m-only" data-a="profile" aria-label="Account menu">${esc(initials(me.name))}</button>`;
   $("foot").innerHTML = `<button class="profile" data-a="profile" title="Account"><span class="avatar">${esc(initials(me.name))}</span><div><b>${esc(me.name)}</b><span>${ROLE[me.role]}</span></div>${ic("down")}</button><button class="collapse" data-a="navtoggle" title="Collapse menu">${ic("panel")}<span>Collapse</span></button>`;
   const m = $("main");
@@ -363,7 +375,7 @@ function siteForm(id) {
   const eos = users.filter(u => ["eo", "admin"].includes(u.role)), pmcs = users.filter(u => u.role === "pmc");
   dlg(id ? "Edit site details" : "New NRO", `<input type="hidden" name="id" value="${esc(id || "")}"><div class="form">
     <label>Site name<input name="name" required value="${esc(s.name)}" placeholder="e.g. NRO Hirekerur"></label><label>Village / location<input name="place" required value="${esc(s.place)}"></label>
-    <label>District<select name="district">${DISTRICTS.map(d => opt(d, d, s.district)).join("")}</select></label>
+    <label>District<select name="district">${uniq([...DISTRICTS, ...(s.district ? [s.district] : [])]).map(d => opt(d, d, s.district)).join("")}</select></label>
     <label>Category<select name="cat" ${id ? "disabled" : ""}>${opt("CC", "CC", s.cat)}${opt("DC", "DC", s.cat)}</select></label>
     <label>Sales group<select name="sg">${opt("", "Not mapped", s.sg)}${SALES_GROUPS.map(g => opt(g, g, s.sg)).join("")}</select></label>
     <label>EO<select name="eoUid">${opt("", "Not mapped", s.eoUid)}${eos.map(u => opt(u.uid, u.name, s.eoUid)).join("")}</select></label>
@@ -371,6 +383,9 @@ function siteForm(id) {
     <label>Dealer<input name="dealer" value="${esc(s.dealer)}"></label><label>Contractor<input name="contractor" value="${esc(s.contractor)}"></label>
     <label>WBSE<input name="wbse" value="${esc(s.wbse)}"></label><label>Work start date<input name="startDate" type="date" value="${esc(s.startDate)}"></label>
     <label>Target days<input name="targetDays" type="number" min="1" value="${esc(s.targetDays)}"></label>
+    <label>CC (customer) code<input name="cc" inputmode="numeric" value="${esc(s.cc)}"></label><label>Sales area<input name="salesArea" value="${esc(s.salesArea)}"></label>
+    <label>Format<select name="format">${opt("", "Not set", s.format)}${FORMATS.map(f => opt(f, f, (s.format || "").charAt(0) + (s.format || "").slice(1).toLowerCase())).join("")}</select></label>
+    <label>Commissioning date<input name="commDate" type="date" value="${esc(s.commDate)}"></label>
     <label>Latitude<input name="lat" id="f-lat" inputmode="decimal" value="${esc(s.lat)}"></label><label>Longitude<input name="lng" id="f-lng" inputmode="decimal" value="${esc(s.lng)}"></label>
     ${id ? `<label>Status<select name="status">${opt("active", "Active", s.status)}${opt("commissioned", "Commissioned", s.status)}</select></label>` : ""}</div>
     <div class="row"><button type="button" class="btn ghost sm" data-a="herepos">Use my current location</button></div>
@@ -512,7 +527,7 @@ const F = {
   changepw: f => run(async () => { await store.changePw(f.old, f.pw); closeDlg(); toast("Password changed"); }),
   site: f => run(async () => {
     const eo = users.find(u => u.uid === f.eoUid), pmc = users.find(u => u.uid === f.pmcUid), num = v => v === "" || isNaN(+v) ? null : +v;
-    const d = { name: f.name.trim(), place: f.place.trim(), district: f.district, sg: f.sg, eoUid: f.eoUid, eoName: eo ? eo.name : "", soName: f.soName.trim(), pmcUid: f.pmcUid, pmcName: pmc ? pmc.name : "", dealer: f.dealer.trim(), contractor: f.contractor.trim(), wbse: f.wbse.trim(), startDate: f.startDate, targetDays: +f.targetDays || TARGET_DAYS, lat: num(f.lat), lng: num(f.lng) };
+    const d = { name: f.name.trim(), place: f.place.trim(), district: f.district, sg: f.sg, eoUid: f.eoUid, eoName: eo ? eo.name : "", soName: f.soName.trim(), pmcUid: f.pmcUid, pmcName: pmc ? pmc.name : "", dealer: f.dealer.trim(), contractor: f.contractor.trim(), wbse: f.wbse.trim(), startDate: f.startDate, targetDays: +f.targetDays || TARGET_DAYS, lat: num(f.lat), lng: num(f.lng), cc: (f.cc || "").trim(), salesArea: (f.salesArea || "").trim(), format: f.format || "", commDate: f.commDate || "" };
     if (f.id) { d.status = f.status; await store.patchSite(f.id, d); }
     else { const id = await store.createSite({ ...d, cat: f.cat, status: "active", acts: blankActs(), sched: f.startDate ? stdSched(f.startDate) : {}, plan: {}, updDays: [], visitDays: [], lastPhotos: [], draw: {}, createdAt: new Date().toISOString(), createdBy: me.name }); R.tab = "sites"; R.siteId = id; R.sub = "acts"; }
     closeDlg(); await refresh();
@@ -555,7 +570,7 @@ Object.assign(H, {
   sub: v => go({ sub: v }, "replace"),
   viewletter: v => navTo({ letter: v }),
   letterback: () => navTo({ letter: null }),
-  more: () => sheet("", [["tab", "draw", "Drawings", R.tab === "draw" ? "on" : "", "draw"], ["tab", "letters", "Letters", R.tab === "letters" ? "on" : "", "letters"]].concat(isAdmin() ? [["tab", "users", "Users", R.tab === "users" ? "on" : "", "users"]] : [])),
+  more: () => sheet("", [["tab", "draw", "Drawings", R.tab === "draw" ? "on" : "", "draw"], ["tab", "letters", "Letters", R.tab === "letters" ? "on" : "", "letters"], ["tab", "reports", "Reports", R.tab === "reports" ? "on" : "", "reports"]].concat(isAdmin() ? [["tab", "users", "Users", R.tab === "users" ? "on" : "", "users"]] : [])),
   profile: () => sheet(`<span class="avatar">${esc(initials(me.name))}</span><div><b>${esc(me.name)}</b><span>${ROLE[me.role]}${me.userId ? " · " + esc(me.userId) : ""} · v${APP_VERSION}</span></div>`, [["pwform", "key", "Change password"]].concat(installEvt ? [["install", "download", "Install app"]] : [], [["logout", "logout", "Sign out", "danger"]])),
   logout: () => { $("ovl").innerHTML = ""; run(() => store.logout()); },
   navtoggle: () => { navMini = !navMini; try { localStorage.setItem("nro-nav-mini", navMini ? "1" : "0"); } catch (e) { } render(); },
@@ -622,6 +637,372 @@ document.addEventListener("submit", e => {
   const f = {}, files = {}; new FormData(form).forEach((v, k) => { if (v instanceof File) { if (v.size) files[k] = v; } else f[k] = v; });
   form.querySelectorAll("select[disabled]").forEach(s => f[s.name] = s.value);
   F[form.dataset.f](f, files);
+});
+
+/* ==========================================================================
+   v3.0 — Site Order Book registers, documents, record book, exports, import
+   ========================================================================== */
+const REG_TABS = [["mat", "Material"], ["hind", "Hindrance"], ["test", "Tests"]];
+const canReg = () => canEdit();                                   // admin, EO, PMC write registers; TM reads
+const canDelEntry = x => isAdmin() || (x && x.uid && x.uid === me.uid);
+const num0 = v => { const n = +v; return isFinite(n) && n > 0 ? n : 0; };
+const sumObj = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
+const safeName = n => String(n || "file").replace(/[^\w.-]+/g, "_").slice(-80);
+const fileLink = (f, label = "Open") => f && f.url ? `<a class="btn ghost sm" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(label)}</a>` : "";
+const MAX_FILE = 25 * 1024 * 1024;
+
+function testVerdict(t) {
+  if (t.result) return t.result;
+  const def = TESTS.find(x => x[0] === t.type), v = parseFloat(t.value), sp = parseFloat(t.spec);
+  if (!def || !def[2] || !isFinite(v) || !isFinite(sp)) return "Awaited";
+  return (def[2] === "min" ? v >= sp : v <= sp) ? "Pass" : "Fail";
+}
+const verdictChip = r => r === "Pass" ? chip("ok", "Pass") : r === "Fail" ? chip("bad", "Fail") : chip("warn", "Awaited");
+const hindDays = h => diff(h.to || today(), h.date) + (h.to ? 0 : 0);
+
+// Re-read one register for a site and keep a small summary on the site document (used by the dashboard)
+async function syncReg(sid, name) {
+  const list = await store.subList(sid, name, 1000);
+  (sub[sid] = sub[sid] || {})[name] = list;
+  const p = {};
+  if (name === "daily") { const ds = list.map(x => x.date).sort(); p["reg.dprLast"] = ds.length ? ds[ds.length - 1] : DEL; p["reg.dprN"] = list.length; }
+  if (name === "hind") { const open = list.filter(h => h.open); p["reg.hindOpen"] = open.length; p["reg.hindOldest"] = open.length ? open.map(h => h.date).sort()[0] : DEL; }
+  if (name === "test") p["reg.testFail"] = list.filter(t => testVerdict(t) === "Fail").length;
+  if (name === "docs") p["reg.docs"] = list.length;
+  if (name === "mat") p["reg.matN"] = list.length;
+  if (Object.keys(p).length) await store.patchSite(sid, p);
+}
+
+/* ---------------- Daily progress report ---------------- */
+function vDaily(s) {
+  const list = ((sub[s.id] || {}).daily || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const todays = list.find(x => x.date === today());
+  const md = {}; list.forEach(x => Object.entries(x.mp || {}).forEach(([k, v]) => md[k] = (md[k] || 0) + (+v || 0)));
+  const total = sumObj(md);
+  const btn = canReg() ? `<button class="btn sm" data-a="dprform" data-v="${todays ? todays.id : ""}">${ic(todays ? "edit" : "plus")}${todays ? "Edit today's report" : "Today's report"}</button>` : "";
+  return `<section class="panel"><div class="ptitle"><h2>Daily progress report</h2><div class="row">${canReg() ? `<button class="btn ghost sm" data-a="dprform" data-v="new">Other date</button>` : ""}${btn}</div></div>
+    <div class="g-sum"><span>${list.length} reports</span><span>${total} man-days recorded</span>${list[0] ? `<span>Last report ${fmtY(list[0].date)}</span>` : ""}${!todays && s.status !== "commissioned" ? chip("warn", "Today not entered") : ""}</div>
+    ${total ? `<div class="pad"><div class="mdays">${TRADES.filter(t => md[t]).map(t => `<div><span>${esc(t)}</span><b>${md[t]}</b></div>`).join("")}</div></div>` : ""}
+    ${list.length ? `<div class="tw"><table class="rt"><thead><tr><th>Date</th><th>Weather</th><th>Work done</th><th class="n">Manpower</th><th>Machinery</th><th>Remarks</th><th>By</th><th></th></tr></thead><tbody>${list.map(x => `<tr><td>${fmtY(x.date)}</td><td>${esc(x.weather || "")}</td><td class="wrap">${esc(x.work || "")}</td><td class="n" title="${esc(Object.entries(x.mp || {}).filter(e => +e[1]).map(e => e[0] + ": " + e[1]).join(", "))}"><b>${sumObj(x.mp)}</b>${sumObj(x.mp) ? `<div class="note">${esc(Object.entries(x.mp || {}).filter(e => +e[1]).map(e => e[1] + " " + e[0].split(" ")[0].toLowerCase()).join(", "))}</div>` : ""}</td><td>${esc(Object.entries(x.mc || {}).filter(e => +e[1]).map(e => e[1] + " × " + e[0]).join(", "))}</td><td class="wrap">${esc(x.remarks || "")}</td><td>${esc(x.name || "")}</td><td>${canReg() ? `<button class="btn ghost sm" data-a="dprform" data-v="${x.id}">Edit</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : empty("inbox", "No daily reports yet", "Record the work done, manpower and machinery at site each working day.")}</section>`;
+}
+function dprForm(id) {
+  const s = site(R.siteId), list = (sub[s.id] || {}).daily || [];
+  const x = id && id !== "new" ? list.find(r => r.id === id) || {} : id === "new" ? {} : {};
+  const date = x.date || today();
+  const wip = ACTS.map((a, k) => k + 1).filter(i => s.acts[i] && s.acts[i].s === "W").map(i => actName(i)).join(", ");
+  dlg(x.id ? "Edit daily report" : "Daily progress report", `<input type="hidden" name="id" value="${esc(x.id || "")}"><div class="form">
+    <label>Date<input name="date" type="date" required max="${today()}" value="${esc(date)}"></label>
+    <label>Weather<select name="weather">${WEATHER.map(w => opt(w, w, x.weather || "Clear")).join("")}</select></label>
+    <label class="full">Work done today<textarea name="work" rows="3" required placeholder="${esc(wip ? "In progress: " + wip : "e.g. PCC for canopy foundation, tank pit excavation")}">${esc(x.work || "")}</textarea></label></div>
+    <fieldset class="fs"><legend>Manpower on site (nos)</legend><div class="form nums">${TRADES.map((t, k) => `<label>${esc(t)}<input name="mp_${k}" type="number" min="0" step="1" inputmode="numeric" value="${(x.mp || {})[t] || ""}"></label>`).join("")}</div></fieldset>
+    <fieldset class="fs"><legend>Machinery on site (nos)</legend><div class="form nums">${MACHINES.map((t, k) => `<label>${esc(t)}<input name="mc_${k}" type="number" min="0" step="1" inputmode="numeric" value="${(x.mc || {})[t] || ""}"></label>`).join("")}</div></fieldset>
+    <label>Instructions / remarks<textarea name="remarks" rows="2" placeholder="Instructions given, visitors, safety observations">${esc(x.remarks || "")}</textarea></label>`, "dpr", "Save report", true);
+}
+
+/* ---------------- Material, hindrance and test registers ---------------- */
+function vReg(s) {
+  const d = sub[s.id] || {}, k = R.reg || "mat", n = { mat: (d.mat || []).length, hind: (d.hind || []).length, test: (d.test || []).length };
+  let body = "";
+  if (k === "mat") {
+    const list = d.mat || [];
+    body = `<section class="panel"><div class="ptitle"><h2>Material register</h2>${canReg() ? `<button class="btn sm" data-a="matform">${ic("plus")}Material received</button>` : ""}</div>
+    ${list.length ? `<div class="tw"><table class="rt"><thead><tr><th>Date</th><th>Material</th><th class="n">Quantity</th><th>Supplier</th><th>Challan / invoice</th><th>Status</th><th>Remarks</th><th>Entered by</th><th></th></tr></thead><tbody>${list.map(m => `<tr><td>${fmtY(m.date)}</td><td>${esc(m.item)}</td><td class="n">${esc(m.qty)} ${esc(m.unit)}</td><td>${esc(m.supplier || "")}</td><td>${esc(m.challan || "")}</td><td>${m.ok === "Rejected" ? chip("bad", "Rejected") : chip("ok", "Accepted")}</td><td class="wrap">${esc(m.remarks || "")}</td><td>${esc(m.name || "")}</td><td>${canDelEntry(m) ? `<button class="btn ghost sm" data-a="delreg" data-v="mat|${m.id}">Delete</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : empty("inbox", "No material entries", "Record every delivery to site with quantity, supplier and challan number.")}</section>`;
+  }
+  if (k === "hind") {
+    const list = d.hind || [], open = list.filter(h => h.open), lost = list.reduce((a, h) => a + (h.impact === "Work stopped" ? hindDays(h) : 0), 0);
+    body = `<section class="panel"><div class="ptitle"><h2>Hindrance register</h2>${canReg() ? `<button class="btn sm" data-a="hindform">${ic("plus")}Record hindrance</button>` : ""}</div>
+    <div class="g-sum"><span>${list.length} recorded</span>${open.length ? chip("bad", `${open.length} open`) : chip("ok", "None open")}<span>${lost} days of work stopped</span></div>
+    ${list.length ? `<div class="tw"><table class="rt"><thead><tr><th>From</th><th>Hindrance</th><th>Responsible</th><th>Impact</th><th>Status</th><th class="n">Days</th><th>Action taken</th><th></th></tr></thead><tbody>${list.map(h => `<tr><td>${fmtY(h.date)}</td><td class="wrap">${esc(h.desc)}</td><td>${esc(h.resp)}</td><td>${h.impact === "Work stopped" ? chip("bad", "Work stopped") : chip("warn", "Work slowed")}</td><td>${h.open ? chip("bad", "Open") : chip("ok", "Closed " + fmt(h.to))}</td><td class="n">${hindDays(h)}</td><td class="wrap">${esc(h.action || "")}</td><td><div class="row">${h.open && canReg() ? `<button class="btn sm" data-a="hindclose" data-v="${h.id}">Close</button>` : ""}${canDelEntry(h) ? `<button class="btn ghost sm" data-a="delreg" data-v="hind|${h.id}">Delete</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>` : empty("inbox", "No hindrances recorded", "Log anything that holds up the work, with who is responsible, so delays are on record.")}</section>`;
+  }
+  if (k === "test") {
+    const list = d.test || [], fail = list.filter(t => testVerdict(t) === "Fail").length;
+    body = `<section class="panel"><div class="ptitle"><h2>Test register</h2>${canReg() ? `<button class="btn sm" data-a="testform">${ic("plus")}Add test result</button>` : ""}</div>
+    <div class="g-sum"><span>${list.length} tests</span>${fail ? chip("bad", `${fail} failed`) : list.length ? chip("ok", "No failures") : ""}</div>
+    ${list.length ? `<div class="tw"><table class="rt"><thead><tr><th>Date</th><th>Test</th><th>Element / location</th><th class="n">Result</th><th class="n">Required</th><th>Verdict</th><th>Agency</th><th>Report</th><th></th></tr></thead><tbody>${list.map(t => `<tr><td>${fmtY(t.date)}</td><td>${esc(t.type)}</td><td class="wrap">${esc(t.elem || "")}</td><td class="n">${esc(t.value || "")} ${esc(t.unit || "")}</td><td class="n">${t.spec ? esc(t.spec) + " " + esc(t.unit || "") : ""}</td><td>${verdictChip(testVerdict(t))}</td><td>${esc(t.agency || "")}</td><td>${fileLink(t.file, "Report")}</td><td>${canDelEntry(t) ? `<button class="btn ghost sm" data-a="delreg" data-v="test|${t.id}">Delete</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : empty("inbox", "No tests recorded", "Cube tests, tank and pipeline pressure tests, earthing and other results, with the report attached.")}</section>`;
+  }
+  return `<div class="acts-tools">${fchips("regk", k, REG_TABS.map(([v, t]) => [v, t, n[v]]))}</div>${body}`;
+}
+function matForm() {
+  dlg("Material received", `<div class="form">
+    <label>Date<input name="date" type="date" required max="${today()}" value="${today()}"></label>
+    <label>Material<select name="item" id="m-item">${MATERIALS.map(m => opt(m[0], m[0], "Cement")).join("")}</select></label>
+    <label>Quantity<input name="qty" type="number" step="any" min="0" required inputmode="decimal"></label>
+    <label>Unit<input name="unit" id="m-unit" value="bags" required></label>
+    <label>Supplier<input name="supplier"></label><label>Challan / invoice no<input name="challan"></label>
+    <label>Status<select name="ok">${opt("Accepted", "Accepted")}${opt("Rejected", "Rejected")}</select></label>
+    <label class="full">Remarks<input name="remarks" placeholder="Grade / brand / batch, test certificate received, reason if rejected"></label></div>`, "mat", "Save");
+}
+function hindForm() {
+  dlg("Record hindrance", `<label>Hindrance<textarea name="desc" rows="3" required placeholder="e.g. Transformer not sanctioned by HESCOM; tank pit filling with water"></textarea></label><div class="form">
+    <label>From date<input name="date" type="date" required max="${today()}" value="${today()}"></label>
+    <label>Responsible<select name="resp">${HIND_BY.map(h => opt(h, h)).join("")}</select></label>
+    <label>Impact<select name="impact">${opt("Work slowed", "Work slowed")}${opt("Work stopped", "Work stopped")}</select></label>
+    <label>Activity affected<select name="act">${opt("0", "General / whole site")}${ACTS.map((a, k) => opt(k + 1, `${k + 1}. ${a[0]}`)).join("")}</select></label></div>`, "hind", "Save");
+}
+function hindCloseForm(id) {
+  const h = (((sub[R.siteId] || {}).hind) || []).find(x => x.id === id);
+  dlg("Close hindrance", `<input type="hidden" name="id" value="${esc(id)}"><p class="note">${esc(h ? h.desc : "")}</p><div class="form">
+    <label>Resolved on<input name="to" type="date" required min="${esc(h ? h.date : "")}" max="${today()}" value="${today()}"></label></div>
+    <label>Action taken<input name="action" required placeholder="e.g. Transformer charged on 12 Nov"></label>`, "hindclose", "Close hindrance");
+}
+function testForm() {
+  dlg("Add test result", `<div class="form">
+    <label>Test<select name="type" id="t-type">${TESTS.map(t => opt(t[0], t[0])).join("")}</select></label>
+    <label>Date of test<input name="date" type="date" required max="${today()}" value="${today()}"></label>
+    <label class="full">Element / location<input name="elem" placeholder="e.g. Canopy footing F2, 20 KL MS tank, earth pit 3"></label>
+    <label>Result<input name="value" placeholder="e.g. 26.4"></label>
+    <label>Required / specified<input name="spec" placeholder="e.g. 25"></label>
+    <label>Unit<input name="unit" id="t-unit" value="${esc(TESTS[0][1])}"></label>
+    <label>Verdict<select name="result">${opt("", "Work it out from the values")}${opt("Pass", "Pass")}${opt("Fail", "Fail")}${opt("Awaited", "Awaited")}</select></label>
+    <label class="full">Testing agency / witnessed by<input name="agency" placeholder="e.g. KLE lab, TPIA, PMC"></label>
+    <label class="full">Test report (PDF or photo, optional)<input name="file" type="file" accept="application/pdf,image/*"></label></div>
+    <p class="note">For strength, compaction and insulation the result must be at least the specified value; for earthing resistance at most. For pressure tests choose the verdict.</p>`, "test", "Save");
+}
+
+/* ---------------- Documents ---------------- */
+function vDocs(s) {
+  const list = (sub[s.id] || {}).docs || [], byCat = DOC_CATS.map(c => [c, list.filter(d => d.cat === c)]).filter(x => x[1].length);
+  const missing = ["Work order / LOI", "Approvals & NOC", "PESO licence", "Test certificates", "Handover / commissioning"].filter(c => !list.some(d => d.cat === c));
+  return `<section class="panel"><div class="ptitle"><h2>Site documents</h2>${canReg() ? `<button class="btn sm" data-a="docform">${ic("upload")}Upload document</button>` : ""}</div>
+    ${missing.length ? `<div class="g-sum"><span>Not on file yet:</span>${missing.map(m => chip("warn", m)).join("")}</div>` : `<div class="g-sum">${chip("ok", "Key documents on file")}</div>`}
+    ${byCat.length ? byCat.map(([c, ds]) => `<div class="doc-cat">${esc(c)}</div><ul class="docs">${ds.map(d => `<li><div class="doc-i">${ic(d.file && /image/.test(d.file.type || "") ? "image" : "draw")}</div><div class="doc-m"><b>${esc(d.title)}</b><span>${d.ref ? esc(d.ref) + " · " : ""}${fmtY(d.date)} · ${esc(d.name || "")}</span></div><div class="row">${fileLink(d.file)}${canDelEntry(d) ? `<button class="btn ghost sm" data-a="delreg" data-v="docs|${d.id}" aria-label="Delete ${esc(d.title)}">${ic("trash")}</button>` : ""}</div></li>`).join("")}</ul>`).join("") : empty("folder", "No documents yet", "Upload the work order, approvals, PESO licence, bills, test certificates and handover papers so the full site file is in one place.")}</section>`;
+}
+function docForm() {
+  dlg("Upload document", `<div class="form">
+    <label>Category<select name="cat">${DOC_CATS.map(c => opt(c, c)).join("")}</select></label>
+    <label>Document date<input name="date" type="date" value="${today()}"></label>
+    <label class="full">Title<input name="title" required placeholder="e.g. HESCOM sanction letter, RA bill 2"></label>
+    <label class="full">Reference no (optional)<input name="ref"></label>
+    <label class="full">File (PDF, photo, Word or Excel, up to 25 MB)<input name="file" type="file" required accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx"></label></div>`, "doc", "Upload");
+}
+
+/* ---------------- Excel helpers ---------------- */
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((res, rej) => { const t = document.createElement("script"); t.src = "vendor/xlsx.mini.min.js"; t.onload = () => res(window.XLSX); t.onerror = () => rej(new Error("Could not load the Excel library")); document.head.appendChild(t); });
+}
+function addSheet(X, wb, name, rows) {
+  const ws = X.utils.aoa_to_sheet(rows);
+  const w = []; rows.forEach(r => r.forEach((c, i) => { const l = String(c ?? "").length; w[i] = Math.min(60, Math.max(w[i] || 8, l + 2)); }));
+  ws["!cols"] = w.map(wch => ({ wch }));
+  X.utils.book_append_sheet(wb, ws, name.slice(0, 31));
+}
+const stName = x => x.s === "C" ? "Completed" : x.s === "W" ? `In progress ${x.p}%` : x.s === "N" ? "Not applicable" : "Yet to start";
+const isoD = s => s || "";
+
+async function loadSiteRecord(s) {
+  const names = ["updates", "visits", "meas", "mom", "daily", "mat", "hind", "test", "docs"], d = {};
+  for (const n of names) d[n] = await store.subList(s.id, n, 2000);
+  let lt = []; try { lt = (await store.topList("letters", 1000)).filter(l => l.siteId === s.id); } catch (e) { }
+  d.letters = lt;
+  return d;
+}
+function siteFacts(s) {
+  const target = s.startDate ? addDays(s.startDate, (s.targetDays || TARGET_DAYS) - 1) : "";
+  return [["Site", s.name], ["Customer (CC) code", s.cc || ""], ["Location", [s.place, s.district].filter(Boolean).join(", ")], ["Category", s.cat], ["Format", s.format || ""], ["Sales area", s.salesArea || ""], ["Sales group", s.sg || ""], ["WBSE", s.wbse || ""], ["Dealer", s.dealer || ""], ["Contractor", s.contractor || ""], ["EO", s.eoName || ""], ["SO", s.soName || ""], ["PMC", s.pmcName || ""], ["Work start", fmtY(s.startDate)], ["Target completion", fmtY(target)], ["Commissioned on", fmtY(s.commDate)], ["Status", s.status === "commissioned" ? "Commissioned" : "Active"], ["Overall progress", overall(s) + "%"]];
+}
+async function siteExcel(s) {
+  const X = await loadXlsx(), d = await loadSiteRecord(s), wb = X.utils.book_new();
+  addSheet(X, wb, "Site", [["SITE RECORD BOOK", TERRITORY], ["Generated", new Date().toLocaleString("en-GB")], [], ...siteFacts(s), [], ["Phase", "Progress %"], ...PHASES.map((p, pi) => [p[0], phasePct(s, pi) ?? "NA"])]);
+  addSheet(X, wb, "Activities", [["No", "Activity", "Phase", "Scope owner", "Status", "%", "Actual start", "Actual finish", "Last change", "Remark"], ...ACTS.map((a, k) => { const i = k + 1, x = s.acts[i] || {}; return [i, a[0], PHASES[a[1]][0], OWN[owner(s, i)], stName(x), x.p || 0, isoD(x.as), isoD(x.ae), isoD(x.chg), x.note || ""]; })]);
+  addSheet(X, wb, "Bar chart", [["No", "Item of work", "Std days", "Planned start", "Planned finish", "% done", "Remark"], ...GANTT.map((g, k) => { const x = (s.sched || {})[k + 1] || {}; return [k + 1, g[0], g[1], x.ps || "", x.pe || "", x.p || 0, x.note || ""]; })]);
+  addSheet(X, wb, "Daily reports", [["Date", "Weather", "Work done", "Total manpower", ...TRADES, ...MACHINES, "Remarks", "By"], ...d.daily.slice().sort((a, b) => a.date.localeCompare(b.date)).map(x => [x.date, x.weather || "", x.work || "", sumObj(x.mp), ...TRADES.map(t => (x.mp || {})[t] || 0), ...MACHINES.map(t => (x.mc || {})[t] || 0), x.remarks || "", x.name || ""])]);
+  addSheet(X, wb, "Material", [["Date", "Material", "Quantity", "Unit", "Supplier", "Challan / invoice", "Status", "Remarks", "By"], ...d.mat.slice().reverse().map(m => [m.date, m.item, +m.qty || m.qty, m.unit, m.supplier || "", m.challan || "", m.ok || "Accepted", m.remarks || "", m.name || ""])]);
+  addSheet(X, wb, "Hindrances", [["From", "Hindrance", "Responsible", "Impact", "Activity", "Status", "Resolved on", "Days", "Action taken", "By"], ...d.hind.slice().reverse().map(h => [h.date, h.desc, h.resp, h.impact, +h.act ? actName(+h.act) : "General", h.open ? "Open" : "Closed", h.to || "", hindDays(h), h.action || "", h.name || ""])]);
+  addSheet(X, wb, "Tests", [["Date", "Test", "Element / location", "Result", "Required", "Unit", "Verdict", "Agency", "Report link", "By"], ...d.test.slice().reverse().map(t => [t.date, t.type, t.elem || "", t.value || "", t.spec || "", t.unit || "", testVerdict(t), t.agency || "", t.file ? t.file.url : "", t.name || ""])]);
+  addSheet(X, wb, "Measurements", [["Date", "BOQ item", "Unit", "Nos", "L", "B", "D", "Measured", "BOQ qty", "By"], ...d.meas.slice().reverse().map(m => [m.date, m.item, m.unit, m.n, m.l, m.b, m.d, +(m.n * m.l * m.b * m.d).toFixed(3), m.boq || "", m.by || ""])]);
+  addSheet(X, wb, "MoM", [["Raised", "Point", "Owner", "Target", "Status", "Closed on", "Closed by", "Raised by"], ...d.mom.slice().reverse().map(m => [m.date, m.t, m.o, m.d || "", m.open ? "Open" : "Closed", m.closedOn || "", m.closedBy || "", m.by || ""])]);
+  addSheet(X, wb, "Visits", [["Date", "By", "In", "Out", "Location check", "Distance m", "Persons present", "Remarks"], ...d.visits.slice().reverse().map(v => [v.date, v.name, v.inAt, v.outAt || "", v.atSite === true ? "At site" : v.atSite === false ? "Away" : "Not verified", v.dist ?? "", v.present || "", v.remarks || ""])]);
+  addSheet(X, wb, "Update log", [["Date", "Time", "Activity", "Entry", "Note", "By", "Photo link", "EO review"], ...d.updates.slice().reverse().map(u => [u.date, (u.ts || "").slice(11, 16), u.act ? `${u.act}. ${actName(u.act)}` : "All activities", u.to || "Photo only", u.note || "", u.name || "", u.photo ? u.photo.url : "", u.chk ? "Reviewed by " + u.chk.by : ""])]);
+  addSheet(X, wb, "Drawings & docs", [["Type", "Title / slot", "Revision / ref", "Date", "By", "Link"], ...DRAW_SLOTS.map(([k, n]) => { const x = s.draw && s.draw[k]; return ["Drawing", n, x ? "R" + x.rev : "Not uploaded", x ? x.date : "", x ? x.by : "", x ? x.url : ""]; }), ...d.docs.map(x => ["Document: " + x.cat, x.title, x.ref || "", x.date || "", x.name || "", x.file ? x.file.url : ""])]);
+  addSheet(X, wb, "Letters", [["Ref", "Date", "Type", "To", "Activity", "Status", "By"], ...d.letters.map(l => [l.ref || "", l.issued || l.date || "", l.type, l.to, l.act ? actName(l.act) : "", l.status, l.by || ""])]);
+  X.writeFile(wb, `Site Record Book - ${safeName(s.cc ? s.cc + " " + s.name : s.name)} - ${today()}.xlsx`);
+}
+
+/* ---------------- Printable record book (save as PDF) ---------------- */
+function recordHtml(s, d) {
+  const T = (head, rows, cls = "") => rows.length ? `<table class="${cls}"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="none">No entries.</p>`;
+  const sec = (n, t, html) => `<section><h2>${n}. ${esc(t)}</h2>${html}</section>`;
+  const md = {}; d.daily.forEach(x => Object.entries(x.mp || {}).forEach(([k, v]) => md[k] = (md[k] || 0) + (+v || 0)));
+  const photos = d.updates.filter(u => u.photo).slice().reverse();
+  const lostDays = d.hind.reduce((a, h) => a + (h.impact === "Work stopped" ? hindDays(h) : 0), 0);
+  const L = (u, t = "Open") => u ? `<a href="${esc(u)}">${t}</a>` : "";
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Site Record Book - ${esc(s.name)}</title><style>
+  @page{size:A4;margin:14mm 12mm} *{box-sizing:border-box} body{font:10.5px/1.4 "Segoe UI",Arial,sans-serif;color:#111;margin:0}
+  .cover{border-bottom:3px solid #0a3a8c;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;gap:16px;align-items:flex-end}
+  .cover h1{font-size:20px;margin:0;color:#0a3a8c} .cover .sub{color:#555;font-size:11px} .badge{background:#f5b400;color:#0a3a8c;font-weight:800;padding:3px 8px;border-radius:4px;font-size:10px}
+  h2{font-size:13px;color:#0a3a8c;border-bottom:1px solid #c9d3e6;padding-bottom:3px;margin:16px 0 6px;page-break-after:avoid}
+  table{width:100%;border-collapse:collapse;margin:4px 0 8px} th,td{border:1px solid #c9d3e6;padding:3px 5px;text-align:left;vertical-align:top} th{background:#eef3fb;font-weight:700}
+  tr{page-break-inside:avoid} .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #c9d3e6} .facts div{padding:4px 6px;border-bottom:1px solid #eef3fb} .facts span{display:block;color:#666;font-size:9px;text-transform:uppercase;letter-spacing:.03em}
+  .kp{display:flex;gap:8px;margin:8px 0} .kp div{flex:1;border:1px solid #c9d3e6;border-radius:6px;padding:6px} .kp b{display:block;font-size:16px;color:#0a3a8c}
+  .ok{color:#0a7a3a;font-weight:700} .bad{color:#b42318;font-weight:700} .warn{color:#a15c00;font-weight:700} .none{color:#777;font-style:italic}
+  .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .ph figure{margin:0;page-break-inside:avoid;border:1px solid #c9d3e6;padding:4px} .ph img{width:100%;height:150px;object-fit:cover;display:block} .ph figcaption{font-size:9px;color:#333;margin-top:3px}
+  .sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:40px} .sign div{border-top:1px solid #111;padding-top:4px;text-align:center}
+  a{color:#0a3a8c} .bar{position:sticky;top:0;background:#0a3a8c;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+  .bar button{background:#f5b400;border:0;color:#0a3a8c;font-weight:700;padding:6px 14px;border-radius:6px;cursor:pointer} .wrap{max-width:none;padding:12px 16px}
+  @media print{.bar{display:none} .wrap{padding:0} a{color:#111;text-decoration:none}}
+  </style></head><body><div class="bar"><span>Site Record Book · use Print and choose "Save as PDF"</span><button onclick="print()">Print / Save as PDF</button></div><div class="wrap">
+  <div class="cover"><div><div class="sub">${esc(TERRITORY)} · Engineering</div><h1>Site Record Book</h1><div style="font-size:15px;font-weight:700;margin-top:2px">${esc(s.name)}${s.cc ? ` <span class="sub">(CC ${esc(s.cc)})</span>` : ""}</div><div class="sub">${esc([s.place, s.district].filter(Boolean).join(", "))}</div></div><div style="text-align:right"><span class="badge">${s.status === "commissioned" ? "COMMISSIONED" : "ACTIVE"}</span><div class="sub" style="margin-top:6px">Generated ${esc(new Date().toLocaleString("en-GB"))}<br>by ${esc(me.name)}</div></div></div>
+  <div class="facts">${siteFacts(s).slice(1).map(f => `<div><span>${esc(f[0])}</span>${esc(f[1] || "—")}</div>`).join("")}</div>
+  <div class="kp"><div>Overall progress<b>${overall(s)}%</b></div><div>Daily reports<b>${d.daily.length}</b></div><div>Man-days<b>${sumObj(md)}</b></div><div>Hindrances<b>${d.hind.length}</b>${d.hind.filter(h => h.open).length ? `<span class="bad">${d.hind.filter(h => h.open).length} open</span>` : ""}</div><div>Tests<b>${d.test.length}</b>${d.test.filter(t => testVerdict(t) === "Fail").length ? `<span class="bad">${d.test.filter(t => testVerdict(t) === "Fail").length} failed</span>` : ""}</div><div>Photos<b>${photos.length}</b></div></div>
+  ${sec(1, "Activity status", T(["No", "Activity", "Scope", "Status", "Actual start", "Actual finish", "Remark"], ACTS.map((a, k) => { const i = k + 1, x = s.acts[i] || {}; return [i, esc(a[0]), esc(OWN[owner(s, i)]), `<span class="${x.s === "C" ? "ok" : x.s === "W" ? "warn" : ""}">${esc(stName(x))}</span>`, fmtY(x.as), fmtY(x.ae), esc(x.note || "")]; })))}
+  ${sec(2, "Bar chart (plan vs progress)", T(["No", "Item of work", "Planned start", "Planned finish", "% done", "Remark"], GANTT.map((g, k) => [k + 1, (s.sched || {})[k + 1] || {}, g]).filter(r => r[1].ps).map(([n, x, g]) => [n, esc(g[0]), fmtY(x.ps), fmtY(x.pe), (x.p || 0) + "%", esc(x.note || "")])))}
+  ${sec(3, "Daily progress reports", (sumObj(md) ? `<p><b>Man-days by trade:</b> ${TRADES.filter(t => md[t]).map(t => `${esc(t)} ${md[t]}`).join(" · ")}</p>` : "") + T(["Date", "Weather", "Work done", "Manpower", "Machinery", "Remarks", "By"], d.daily.slice().sort((a, b) => a.date.localeCompare(b.date)).map(x => [fmtY(x.date), esc(x.weather || ""), esc(x.work || ""), `<b>${sumObj(x.mp)}</b> ${esc(Object.entries(x.mp || {}).filter(e => +e[1]).map(e => e[0] + " " + e[1]).join(", "))}`, esc(Object.entries(x.mc || {}).filter(e => +e[1]).map(e => e[0] + " " + e[1]).join(", ")), esc(x.remarks || ""), esc(x.name || "")])))}
+  ${sec(4, "Material register", T(["Date", "Material", "Qty", "Supplier", "Challan / invoice", "Status", "Remarks"], d.mat.slice().reverse().map(m => [fmtY(m.date), esc(m.item), `${esc(m.qty)} ${esc(m.unit)}`, esc(m.supplier || ""), esc(m.challan || ""), m.ok === "Rejected" ? `<span class="bad">Rejected</span>` : "Accepted", esc(m.remarks || "")])))}
+  ${sec(5, "Hindrance register", `<p>Days of work stopped: <b>${lostDays}</b></p>` + T(["From", "Hindrance", "Responsible", "Impact", "Status", "Days", "Action taken"], d.hind.slice().reverse().map(h => [fmtY(h.date), esc(h.desc), esc(h.resp), esc(h.impact), h.open ? `<span class="bad">Open</span>` : `Closed ${fmtY(h.to)}`, hindDays(h), esc(h.action || "")])))}
+  ${sec(6, "Test register", T(["Date", "Test", "Element / location", "Result", "Required", "Verdict", "Agency", "Report"], d.test.slice().reverse().map(t => { const v = testVerdict(t); return [fmtY(t.date), esc(t.type), esc(t.elem || ""), `${esc(t.value || "")} ${esc(t.unit || "")}`, t.spec ? `${esc(t.spec)} ${esc(t.unit || "")}` : "", `<span class="${v === "Pass" ? "ok" : v === "Fail" ? "bad" : "warn"}">${v}</span>`, esc(t.agency || ""), L(t.file && t.file.url)]; })))}
+  ${sec(7, "Measurements", T(["Date", "BOQ item", "Nos × L × B × D", "Measured", "BOQ qty", "Check"], d.meas.slice().reverse().map(m => { const q = m.n * m.l * m.b * m.d; return [fmtY(m.date), esc(m.item), `${m.n} × ${m.l} × ${m.b} × ${m.d}`, `${q.toFixed(2)} ${esc(m.unit)}`, m.boq ? `${m.boq} ${esc(m.unit)}` : "", !m.boq ? "" : q > m.boq ? `<span class="bad">Over by ${(q - m.boq).toFixed(2)}</span>` : `<span class="ok">Within BOQ</span>`]; })))}
+  ${sec(8, "MoM action points", T(["Raised", "Point", "Owner", "Target", "Status"], d.mom.slice().reverse().map(m => [fmtY(m.date), esc(m.t), esc(m.o), fmtY(m.d), m.open ? `<span class="warn">Open</span>` : `Closed ${fmtY(m.closedOn)} (${esc(m.closedBy || "")})`])))}
+  ${sec(9, "Site visits", T(["Date", "By", "In", "Out", "Location check", "Present", "Remarks"], d.visits.slice().reverse().map(v => [fmtY(v.date), esc(v.name), esc(v.inAt), esc(v.outAt || "Open"), v.atSite === true ? `<span class="ok">At site</span>` : v.atSite === false ? `<span class="bad">${v.dist} m away</span>` : "Not verified", esc(v.present || ""), esc(v.remarks || "")])))}
+  ${sec(10, "Drawings and documents", T(["Type", "Title", "Revision / ref", "Date", "By", "File"], [...DRAW_SLOTS.map(([k, n]) => { const x = s.draw && s.draw[k]; return ["Drawing", esc(n), x ? "R" + x.rev : `<span class="bad">Not uploaded</span>`, x ? fmtY(x.date) : "", x ? esc(x.by) : "", L(x && x.url)]; }), ...d.docs.map(x => [esc(x.cat), esc(x.title), esc(x.ref || ""), fmtY(x.date), esc(x.name || ""), L(x.file && x.file.url)])]))}
+  ${sec(11, "Letters issued", T(["Ref", "Date", "Type", "To", "Activity", "Status"], d.letters.map(l => [esc(l.ref || "Draft"), fmtY(l.issued || l.date), esc(l.type), esc(l.to), l.act ? esc(actName(l.act)) : "", esc(l.status)])))}
+  ${sec(12, "Progress update log", T(["Date", "Activity", "Entry", "Note", "By", "EO review"], d.updates.slice().reverse().map(u => [fmtY(u.date), u.act ? `${u.act}. ${esc(actName(u.act))}` : "All activities", esc(u.to || "Photo only"), esc(u.note || ""), esc(u.name || ""), u.chk ? "Reviewed by " + esc(u.chk.by) : ""])))}
+  ${sec(13, "Photographs", photos.length ? `<div class="ph">${photos.map(u => `<figure><img src="${esc(u.photo.url)}" loading="eager" alt=""><figcaption><b>${u.act ? esc(actName(u.act)) : "Site"}</b> · ${fmtY(u.date)} · ${esc(u.name || "")}${u.note ? "<br>" + esc(u.note) : ""}</figcaption></figure>`).join("")}</div>` : `<p class="none">No photographs.</p>`)}
+  <div class="sign"><div>PMC Consultant</div><div>Engineering Officer</div><div>Territory Manager</div></div>
+  </div></body></html>`;
+}
+function openRecordBook(s) {
+  const w = window.open("", "_blank");
+  if (!w) { toast("Allow pop-ups for this site to open the record book", true); return; }
+  w.document.write(`<p style="font:14px sans-serif;padding:20px">Preparing the site record book for ${esc(s.name)}…</p>`);
+  run(async () => { const d = await loadSiteRecord(s); w.document.open(); w.document.write(recordHtml(s, d)); w.document.close(); });
+}
+
+/* ---------------- Territory Excel ---------------- */
+async function territoryExcel() {
+  const X = await loadXlsx(), wb = X.utils.book_new(), list = sites.slice().sort((a, b) => (a.status === "commissioned") - (b.status === "commissioned") || a.name.localeCompare(b.name));
+  addSheet(X, wb, "Projects", [["Site", "CC code", "Location", "District", "Category", "Format", "Sales area", "Sales group", "WBSE", "Dealer", "Contractor", "EO", "SO", "PMC", "Work start", "Target days", "Day", "Overall %", ...PHASES.map(p => p[0] + " %"), "Contractor scope %", "Dealer scope %", "Health", "Status", "Commissioned on", "Daily reports", "Last daily report", "Open hindrances", "Failed tests", "Documents", "Update days (last 7)"],
+    ...list.map(s => { const r = s.reg || {}, h = health(s); return [s.name, s.cc || "", s.place || "", s.district || "", s.cat, s.format || "", s.salesArea || "", s.sg || "", s.wbse || "", s.dealer || "", s.contractor || "", s.eoName || "", s.soName || "", s.pmcName || "", s.startDate || "", s.targetDays || TARGET_DAYS, s.status === "commissioned" ? "" : dayNo(s), overall(s), ...PHASES.map((p, pi) => phasePct(s, pi) ?? ""), byOwner(s, "C"), byOwner(s, "D"), s.status === "commissioned" ? "Commissioned" : h[1], s.status === "commissioned" ? "Commissioned" : "Active", s.commDate || "", r.dprN || 0, r.dprLast || "", r.hindOpen || 0, r.testFail || 0, r.docs || 0, uniq((s.updDays || []).filter(d => d >= addDays(today(), -6))).length]; })]);
+  addSheet(X, wb, "Activity matrix", [["No", "Activity", "Phase", ...list.map(s => s.name)], ...ACTS.map((a, k) => [k + 1, a[0], PHASES[a[1]][0], ...list.map(s => { const x = s.acts[k + 1] || {}; return x.s === "C" ? "Done" : x.s === "W" ? x.p + "%" : x.s === "N" ? "NA" : "—"; })])]);
+  addSheet(X, wb, "Bar chart matrix", [["No", "Item of work", ...list.map(s => s.name)], ...GANTT.map((g, k) => [k + 1, g[0], ...list.map(s => { const x = (s.sched || {})[k + 1]; return x && x.ps ? `${x.p || 0}% (${x.ps} → ${x.pe})` : ""; })])]);
+  const hrows = [], trows = [];
+  for (const s of list.filter(x => x.status !== "commissioned")) {
+    (await store.subList(s.id, "hind", 500)).filter(h => h.open).forEach(h => hrows.push([s.name, h.date, diff(today(), h.date), h.desc, h.resp, h.impact, h.name || ""]));
+    (await store.subList(s.id, "test", 500)).filter(t => testVerdict(t) === "Fail").forEach(t => trows.push([s.name, t.date, t.type, t.elem || "", t.value || "", t.spec || "", t.unit || "", t.agency || ""]));
+  }
+  addSheet(X, wb, "Open hindrances", [["Site", "From", "Days open", "Hindrance", "Responsible", "Impact", "Recorded by"], ...hrows]);
+  addSheet(X, wb, "Failed tests", [["Site", "Date", "Test", "Element", "Result", "Required", "Unit", "Agency"], ...trows]);
+  X.writeFile(wb, `NRO Projects - ${TERRITORY} - ${today()}.xlsx`);
+}
+
+/* ---------------- Import NRO list (e.g. the 31 sites of the old PMC portal) ---------------- */
+const DIST_MAP = { belgaum: "Belagavi", belagavi: "Belagavi", dharwad: "Dharwad", haveri: "Haveri", gadag: "Gadag", bagalkot: "Bagalkot", bagalkote: "Bagalkot" };
+const normDate = t => { t = String(t || "").trim(); let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`; m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; return ""; };
+let importRows = [];
+function parseImport(text) {
+  const out = [];
+  text.replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean).forEach((line, k) => {
+    const c = line.split(/\t|\s*\|\s*/).map(x => x.trim());
+    if (k === 0 && /cc|code|name/i.test(c[0]) && !/\d{5,}/.test(c[0])) return; // header row
+    const [cc, name, place, district, format, salesArea, comm, cat] = c;
+    const r = { cc: (cc || "").replace(/\.0$/, ""), name: name || "", place: place || "", district: DIST_MAP[(district || "").toLowerCase()] || district || "", format: format ? format[0].toUpperCase() + format.slice(1).toLowerCase() : "", salesArea: salesArea || "", commDate: normDate(comm), cat: /^dc$/i.test(cat || "") ? "DC" : "CC" };
+    const dup = sites.find(s => (r.cc && s.cc === r.cc) || s.name.trim().toLowerCase() === r.name.trim().toLowerCase());
+    r.state = !r.name ? "error" : dup ? "exists" : "new"; r.msg = !r.name ? "No RO name" : dup ? "Already in tracker: " + dup.name : "";
+    out.push(r);
+  });
+  return out;
+}
+function importPreviewHtml() {
+  if (!importRows.length) return "";
+  const nNew = importRows.filter(r => r.state === "new").length;
+  return `<div class="g-sum"><span>${importRows.length} rows</span>${chip("ok", nNew + " new")}${importRows.length - nNew ? chip("", (importRows.length - nNew) + " skipped") : ""}</div>
+  <div class="tw" style="max-height:320px;overflow:auto"><table class="rt"><thead><tr><th>CC code</th><th>RO name</th><th>Location</th><th>District</th><th>Cat</th><th>Commissioned</th><th>Result</th></tr></thead><tbody>${importRows.map(r => `<tr><td>${esc(r.cc)}</td><td>${esc(r.name)}</td><td>${esc(r.place)}</td><td>${esc(r.district)}</td><td>${r.cat}</td><td>${fmtY(r.commDate)}</td><td>${r.state === "new" ? chip("ok", "Will be added") : chip(r.state === "error" ? "bad" : "", r.msg)}</td></tr>`).join("")}</tbody></table></div>
+  ${nNew ? `<div class="row"><button class="btn" data-a="importgo">${ic("plus")}Add ${nNew} sites</button></div>` : ""}`;
+}
+
+/* ---------------- Reports page ---------------- */
+function vReports() {
+  const act = sites.filter(s => s.status !== "commissioned"), all = sites.slice().sort((a, b) => a.name.localeCompare(b.name));
+  R.rsite = site(R.rsite) ? R.rsite : (all[0] || {}).id;
+  return `<div class="grid two">
+  <section class="panel"><div class="ptitle"><h2>Site record book</h2></div><div class="pad">
+    <p class="note">Everything recorded for one site: details, activity status, bar chart, daily reports and manpower, material, hindrances, tests, measurements, MoM, visits, drawings, documents, letters, the update log and every photograph.</p>
+    ${all.length ? `<label class="rfld">Site<select data-c="rsite">${all.map(s => opt(s.id, s.name + (s.cc ? " (" + s.cc + ")" : "") + (s.status === "commissioned" ? " · commissioned" : ""), R.rsite)).join("")}</select></label>
+    <div class="row"><button class="btn" data-a="recbook" data-v="${R.rsite}">${ic("print")}Print / save as PDF</button><button class="btn ghost" data-a="recxls" data-v="${R.rsite}">${ic("sheet")}Excel workbook</button></div>` : empty("sites", "No projects", "Add or import projects first.")}
+  </div></section>
+  <section class="panel"><div class="ptitle"><h2>All projects</h2></div><div class="pad">
+    <p class="note">One Excel file for reviews: every project with progress by phase, health, daily-report and hindrance counts; a site-by-activity status matrix; bar chart status; and all open hindrances and failed tests across ${act.length} active sites.</p>
+    <div class="row"><button class="btn" data-a="terrxls"${sites.length ? "" : " disabled"}>${ic("sheet")}Download Excel</button></div>
+  </div></section></div>
+  ${isEO() ? `<section class="panel"><div class="ptitle"><h2>Import NRO list</h2></div><div class="pad">
+    <p class="note">Add many sites at once by pasting rows from Excel, one site per row, columns in this order: <b>CC code · RO name · Location · District · Format · Sales area · Commissioning date · Category (CC/DC)</b>. Sites already in the tracker (same CC code or name) are skipped.</p>
+    <div class="row"><button class="btn ghost sm" data-a="loadpmc1">Load the ${PMC1_SITES.length} sites from the old PMC portal</button></div>
+    <textarea id="imp-text" rows="6" placeholder="256060&#9;SHILEDAR PETROLEUMS&#9;KODNI&#9;Belgaum&#9;HIGHWAY&#9;Desur 2 Retail&#9;30-04-2025&#9;CC"></textarea>
+    <label class="chk"><input type="checkbox" id="imp-comm" checked><span>Sites whose commissioning date has passed are added as <b>Commissioned</b> with all activities completed (their day-by-day history was never recorded)</span></label>
+    <div class="row"><button class="btn sm" data-a="importprev">Check rows</button></div>
+    <div id="imp-prev">${importPreviewHtml()}</div>
+  </div></section>` : ""}`;
+}
+async function doImport() {
+  const rows = importRows.filter(r => r.state === "new"), asComm = $("imp-comm") ? $("imp-comm").checked : true, t = today();
+  let n = 0;
+  for (const r of rows) {
+    const comm = asComm && r.commDate && r.commDate <= t;
+    const acts = blankActs(); if (comm) Object.keys(acts).forEach(k => acts[k] = { s: "C", p: 100, chg: r.commDate });
+    const id = await store.createSite({ name: r.name, place: r.place, district: r.district, cat: r.cat, sg: "", eoUid: "", eoName: "", soName: "", pmcUid: "", pmcName: "", dealer: r.name, contractor: "", wbse: "", startDate: "", targetDays: TARGET_DAYS, lat: null, lng: null, cc: r.cc, salesArea: r.salesArea, format: r.format, commDate: r.commDate, status: comm ? "commissioned" : "active", acts, sched: {}, plan: {}, updDays: [], visitDays: [], lastPhotos: [], draw: {}, createdAt: new Date().toISOString(), createdBy: me.name, imported: "List import" });
+    await store.subAdd(id, "updates", { ts: new Date().toISOString(), date: t, uid: me.uid, name: me.name, act: 0, to: comm ? `Imported as commissioned (${fmtY(r.commDate)})` : "Imported from NRO list", note: comm ? "Activity-wise history was not recorded in the tracker." : "" });
+    n++; r.state = "exists"; r.msg = "Added";
+  }
+  return n;
+}
+
+/* ---------------- handlers ---------------- */
+Object.assign(H, {
+  dprform: v => dprForm(v),
+  matform: () => matForm(),
+  hindform: () => hindForm(),
+  hindclose: v => hindCloseForm(v),
+  testform: () => testForm(),
+  docform: () => docForm(),
+  regk: v => { R.reg = v; render(); },
+  delreg: v => { const [name, id] = v.split("|"), x = (((sub[R.siteId] || {})[name]) || []).find(e => e.id === id);
+    confirmDlg("Delete this entry?", "It will be removed from the site record. This cannot be undone.", "Delete", async () => {
+      if (x && x.file && x.file.path) await store.removeFile(x.file.path).catch(() => { });
+      await store.subDel(R.siteId, name, id); await syncReg(R.siteId, name); await refresh(); toast("Entry deleted"); }); },
+  recbook: v => { closeDlg(); const s = site(v || R.siteId); if (s) openRecordBook(s); },
+  recxls: v => { closeDlg(); const s = site(v || R.siteId); if (s) run(() => siteExcel(s)); },
+  recmenu: () => sheet("Site record book", [["recbook", "print", "Print / save as PDF", "", R.siteId], ["recxls", "sheet", "Excel workbook", "", R.siteId]]),
+  terrxls: () => run(territoryExcel),
+  loadpmc1: () => { $("imp-text").value = PMC1_SITES.map(r => r.join("\t")).join("\n"); H.importprev(); },
+  importprev: () => { importRows = parseImport($("imp-text").value); $("imp-prev").innerHTML = importPreviewHtml(); },
+  importgo: () => run(async () => { const n = await doImport(); await refresh(); toast(`${n} sites added`); importRows = []; })
+});
+Object.assign(C, {
+  rsite: v => { R.rsite = v; render(); },
+  mitem: () => { }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "m-item") { const m = MATERIALS.find(x => x[0] === e.target.value); if (m && $("m-unit")) $("m-unit").value = m[1]; }
+  if (e.target.id === "t-type") { const t = TESTS.find(x => x[0] === e.target.value); if (t && $("t-unit")) $("t-unit").value = t[1]; }
+});
+Object.assign(F, {
+  dpr: f => run(async () => {
+    const s = site(R.siteId), list = (sub[s.id] || {}).daily || [];
+    if (f.date > today()) throw new Error("The report date cannot be in the future");
+    const mp = {}, mc = {}; TRADES.forEach((t, k) => { const n = num0(f["mp_" + k]); if (n) mp[t] = n; }); MACHINES.forEach((t, k) => { const n = num0(f["mc_" + k]); if (n) mc[t] = n; });
+    const doc = { date: f.date, weather: f.weather, work: f.work.trim(), mp, mc, remarks: f.remarks.trim(), uid: me.uid, name: me.name };
+    const same = list.find(x => x.date === f.date && x.id !== f.id);
+    if (same) throw new Error(`A report for ${fmtY(f.date)} already exists. Use Edit on that row.`);
+    if (f.id) await store.subPatch(s.id, "daily", f.id, { ...doc, editedAt: new Date().toISOString() });
+    else await store.subAdd(s.id, "daily", { ts: new Date().toISOString(), ...doc });
+    await syncReg(s.id, "daily"); closeDlg(); await refresh(); toast("Daily report saved");
+  }),
+  mat: f => run(async () => { await store.subAdd(R.siteId, "mat", { ts: new Date().toISOString(), date: f.date, item: f.item, qty: f.qty, unit: f.unit.trim(), supplier: f.supplier.trim(), challan: f.challan.trim(), ok: f.ok, remarks: f.remarks.trim(), uid: me.uid, name: me.name }); await syncReg(R.siteId, "mat"); closeDlg(); await refresh(); toast("Material entry saved"); }),
+  hind: f => run(async () => { await store.subAdd(R.siteId, "hind", { ts: new Date().toISOString(), date: f.date, desc: f.desc.trim(), resp: f.resp, impact: f.impact, act: +f.act, open: true, uid: me.uid, name: me.name }); await syncReg(R.siteId, "hind"); closeDlg(); await refresh(); toast("Hindrance recorded"); }),
+  hindclose: f => run(async () => { await store.subPatch(R.siteId, "hind", f.id, { open: false, to: f.to, action: f.action.trim(), closedBy: me.name }); await syncReg(R.siteId, "hind"); closeDlg(); await refresh(); toast("Hindrance closed"); }),
+  test: (f, files) => run(async () => {
+    const s = site(R.siteId), doc = { ts: new Date().toISOString(), date: f.date, type: f.type, elem: f.elem.trim(), value: f.value.trim(), spec: f.spec.trim(), unit: f.unit.trim(), agency: f.agency.trim(), uid: me.uid, name: me.name };
+    if (f.result) doc.result = f.result;
+    if (files.file) { if (files.file.size > MAX_FILE) throw new Error("The report file is larger than 25 MB"); const up = await store.upload(`sites/${s.id}/tests/${Date.now()}_${safeName(files.file.name)}`, files.file); doc.file = { url: up.url, path: up.path, name: files.file.name, type: files.file.type }; }
+    await store.subAdd(s.id, "test", doc); await syncReg(s.id, "test"); closeDlg(); await refresh(); toast("Test result saved");
+  }),
+  doc: (f, files) => run(async () => {
+    const s = site(R.siteId), file = files.file; if (!file) throw new Error("Choose a file");
+    if (file.size > MAX_FILE) throw new Error("The file is larger than 25 MB");
+    const up = await store.upload(`sites/${s.id}/docs/${Date.now()}_${safeName(file.name)}`, file);
+    await store.subAdd(s.id, "docs", { ts: new Date().toISOString(), date: f.date || today(), cat: f.cat, title: f.title.trim(), ref: f.ref.trim(), file: { url: up.url, path: up.path, name: file.name, type: file.type }, uid: me.uid, name: me.name });
+    await syncReg(s.id, "docs"); closeDlg(); await refresh(); toast("Document uploaded");
+  })
 });
 
 /* ---------- start ---------- */
