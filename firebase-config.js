@@ -1,6 +1,6 @@
 // Paste your Firebase web app config here (Firebase console > Project settings > Your apps > Web app).
 // While apiKey is empty the app runs in demo mode: sample data, stored only in this browser.
-export const firebaseConfig = {
+window.NRO_FIREBASE_CONFIG = {
   apiKey: "AIzaSyAsOZlxPnxG8HjGAMsWTHTldEWv9pxP8mM",
   authDomain: "nro-tracker-brt.firebaseapp.com",
   projectId: "nro-tracker-brt",

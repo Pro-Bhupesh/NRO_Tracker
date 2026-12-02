@@ -14,7 +14,7 @@ export const UPDATE_DAYS_PER_WEEK = 3;
 export const UPDATE_DAY_NEEDS_PHOTO = true; // true: only an update with a photo counts as an update day; false: any saved update counts
 export const SITE_RADIUS_M = 300;   // check-in within this distance of the site counts as "at site"
 export const ID_DOMAIN = "nro-tracker.local"; // User IDs are stored in Firebase Auth as <id>@<this domain>; do not change after users exist
-export const APP_VERSION = "2.5"; // shown on the sign-in page and in the account menu, so you can tell which version a device is running
+export const APP_VERSION = "3.0"; // shown on the sign-in page and in the account menu, so you can tell which version a device is running
 // Bar chart (Gantt) for NRO construction: [work, standard days, standard start day counted from the work start date, enclosures]
 // Standard 60-day plan as per the BPCL bar chart. Each site can change its own dates on the Timeline tab.
 export const GANTT = [
@@ -41,3 +41,55 @@ export const GANTT = [
   ["Site clean", 2, 59, ""]
 ];
 export const GANTT_DAYS = 60;
+
+// ---------------- Site Order Book registers (v3.0) ----------------
+// Daily progress report: manpower by trade and machinery on site
+export const TRADES = ["Mason", "Carpenter", "Bar bender", "Welder / fabricator", "Electrician", "Plumber", "Painter", "Helper / labour"];
+export const MACHINES = ["JCB / excavator", "Roller", "Concrete mixer", "Vibrator", "Tipper / tractor", "Crane / hydra", "Water tanker", "DG set"];
+export const WEATHER = ["Clear", "Cloudy", "Rain, work continued", "Rain, work stopped", "Extreme heat"];
+// Material register: [item, default unit]
+export const MATERIALS = [["Cement", "bags"], ["Steel / TMT bars", "kg"], ["Sand", "cum"], ["20 mm aggregate", "cum"], ["40 mm aggregate", "cum"], ["GSB", "cum"], ["WMM", "cum"], ["Ready-mix concrete", "cum"], ["Bricks / blocks", "nos"], ["Paver blocks", "sqm"], ["Kerb stones", "nos"], ["PVC / HDPE pipe", "m"], ["GI pipe", "m"], ["Product pipeline", "m"], ["Electrical cable", "m"], ["Underground tank", "nos"], ["MPD / dispenser", "nos"], ["Other", "nos"]];
+// Hindrance register: who is responsible for the hold-up
+export const HIND_BY = ["Dealer", "Contractor", "BPCL", "Statutory / approvals", "Weather", "Land / local issue", "Material shortage", "Other"];
+// Test register: [test, unit, rule] rule: "min" = result must be at least the specified value, "max" = at most, "" = judged by the tester
+export const TESTS = [["Cube test, 7 days", "N/mm²", "min"], ["Cube test, 28 days", "N/mm²", "min"], ["Slump test", "mm", ""], ["Tank pressure / hydro test", "kg/cm²", ""], ["Pipeline pressure test", "kg/cm²", ""], ["Earthing resistance", "Ω", "max"], ["Insulation resistance (megger)", "MΩ", "min"], ["Field density / compaction", "%", "min"], ["Leak / water-tightness test", "", ""], ["Other", "", ""]];
+// Documents kept for each site
+export const DOC_CATS = ["Work order / LOI", "Approvals & NOC", "PESO licence", "BOQ / estimate", "RA bills & invoices", "Test certificates", "TPIA / inspection", "Handover / commissioning", "Correspondence", "Photographs", "Other"];
+export const DPR_GAP_DAYS = 2; // flag an active, started site with no daily report for more than this many days
+export const FORMATS = ["Highway", "Urban", "Rural"];
+
+// Sites carried over from the old PMC portal (NRO Status.xlsx). Used once by Reports > Import NRO list.
+// [CC code, RO name, location, district, format, sales area, commissioning date]
+export const PMC1_SITES = [
+  ["256060", "SHILEDAR PETROLEUMS", "KODNI", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2025-04-30"],
+  ["256796", "A.R.SAVANT PETROLEUM", "NIPPANI", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2025-04-30"],
+  ["258065", "SHREE OMKAR PETROLEUMS", "NAGNUR", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2025-05-31"],
+  ["258183", "UNITED ENERGY AND FUELS", "MODAGA", "Belgaum", "URBAN", "Desur Retail", "2025-05-01"],
+  ["258749", "VAYUPUTRA PETROLEUMS", "MODAGA", "Belgaum", "HIGHWAY", "Desur Retail", "2025-06-01"],
+  ["258748", "JAI MATRUBHOOMI PETROLEUMS", "JALIBER", "Bagalkot", "HIGHWAY", "Bagalkot Retail", "2025-06-01"],
+  ["258703", "SHIVASHAKTI ENTERPRISES", "BU.HULIKATTI", "Dharwad", "HIGHWAY", "Dharwad Retail", "2025-06-01"],
+  ["259016", "VEERABHADRESHWAR PETROLEUM", "SOMSAGAR", "Haveri", "RURAL", "Haveri Retail", "2025-07-01"],
+  ["259777", "S D APTEKAR PETROLEUMS", "PEERANWADI", "Belgaum", "URBAN", "Desur Retail", "2025-08-01"],
+  ["259895", "VAKRATUNDA PETROLEUMS", "KHAJJIDONI", "Bagalkot", "HIGHWAY", "Bagalkot Retail", "2025-08-01"],
+  ["259808", "M/s SOUMYA PETROLEUM", "Banavasi to Malgi", "Uttar Kannada", "HIGHWAY", "Dharwad Retail", "2025-08-01"],
+  ["259879", "SRI DEVI ENERGY STATION", "TOTADAYALLAPUR", "Haveri", "HIGHWAY", "Haveri Retail", "2025-08-01"],
+  ["261178", "ADHYOM PETROLEUM", "HEBBAL", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2025-10-01"],
+  ["261179", "YATTINAHALLI PETROLEUM", "KOPPAGONDANAKOPPA", "Haveri", "HIGHWAY", "Haveri Retail", "2025-10-01"],
+  ["261146", "SRINIVASA FUEL PARK", "KONNUR", "Gadag", "HIGHWAY", "Haveri Retail", "2025-10-01"],
+  ["260516", "GOKAVI PETROLEUM", "SHIGLI VILLAGE", "Gadag", "RURAL", "Haveri Retail", "2025-10-01"],
+  ["262016", "RENUKA PETROLEUM", "TIMMAPUR", "Belgaum", "HIGHWAY", "Desur Retail", "2025-11-01"],
+  ["261972", "MAHALAXMI PETROLEUM", "HANCHINAL", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2025-11-01"],
+  ["262020", "KAKI HIGHWAY FUELING PLAZA", "KAMADOD", "Haveri", "HIGHWAY", "Haveri Retail", "2025-11-01"],
+  ["262797", "BALIRAJA PETROLEUM", "BELGAUM", "Belgaum", "URBAN", "Desur 2 Retail", "2025-12-01"],
+  ["262798", "BHAIRAVNATH PETROLEUM", "NIPPANI", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2025-12-01"],
+  ["262814", "SHRI KARISIDDESHWAR PETROLEUMS", "KUDACHI", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2025-12-01"],
+  ["261912", "NIMBANNAVAR FUELS", "KALGHATGI", "Dharwad", "HIGHWAY", "Dharwad Retail", "2025-12-01"],
+  ["263353", "SBG GROUP MALLADI PETROLEUM", "KUDACHI", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2026-02-01"],
+  ["264344", "HALSIDHNATH PETROLEUM", "APACHEWADI", "Belgaum", "RURAL", "Desur 2 Retail", "2026-02-01"],
+  ["265090", "BHARATI PETROLEUM", "YAMAGURNI", "Belgaum", "HIGHWAY", "Desur 2 Retail", "2026-03-01"],
+  ["264574", "SIMBA SABEEL YAVAGAL PETROLEUM", "TEVARAMELLIHALLI", "Haveri", "HIGHWAY", "Haveri Retail", "2026-03-01"],
+  ["265004", "H.M.S PETROLEUM", "HURALIKUPPI", "Haveri", "RURAL", "Haveri Retail", "2026-03-01"],
+  ["265926", "SHRI RENUKA PETROLEUM", "Yaraganvi, Yaragatti", "Belgaum", "HIGHWAY", "Desur Retail", "2026-04-01"],
+  ["265876", "DEVANK PETROLEUM", "KANAGINAHAL", "Gadag", "RURAL", "Haveri Retail", "2026-04-01"],
+  ["266578", "SHREE RENUKA DEVI PETROLEUM", "Uppin Betageri", "Dharwad", "HIGHWAY", "Dharwad Retail", "2026-06-01"]
+];

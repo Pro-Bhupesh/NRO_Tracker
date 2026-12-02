@@ -1,7 +1,7 @@
 {
-  "name": "NRO Tracker",
+  "name": "NRO Tracker · BPCL PMC",
   "short_name": "NRO Tracker",
-  "description": "Progress tracker for New Retail Outlets",
+  "description": "NRO construction progress and site records for the PMC, EO and TM",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

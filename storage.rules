@@ -1,25 +1,36 @@
 rules_version = '2';
+// NRO Tracker v3.0 — Storage rules
 service firebase.storage {
   match /b/{bucket}/o {
     function role() {
       return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
     }
     function approved() { return request.auth != null && role() in ['admin', 'eo', 'pmc', 'tm']; }
+    function canEdit() { return request.auth != null && role() in ['admin', 'eo', 'pmc']; }
+    function isEO() { return request.auth != null && role() in ['admin', 'eo']; }
 
+    // Progress photos (resized to 1600 px in the app)
     match /sites/{siteId}/photos/{allPaths=**} {
       allow read: if approved();
-      allow create: if request.auth != null && role() in ['admin', 'pmc']
-        && request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      allow create: if canEdit() && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      allow delete: if canEdit();
     }
+    // RO / electrical / foundation layouts, by revision
     match /sites/{siteId}/drawings/{file} {
       allow read: if approved();
-      allow create: if request.auth != null && role() in ['admin', 'pmc']
-        && request.resource.size < 25 * 1024 * 1024 && request.resource.contentType == 'application/pdf';
+      allow create: if canEdit() && request.resource.size < 25 * 1024 * 1024 && request.resource.contentType == 'application/pdf';
+      allow delete: if isEO();
+    }
+    // Test reports and site documents (PDF, photos, Word, Excel)
+    match /sites/{siteId}/{folder}/{file} {
+      allow read: if approved() && folder in ['tests', 'docs'];
+      allow create: if canEdit() && folder in ['tests', 'docs'] && request.resource.size < 25 * 1024 * 1024;
+      allow delete: if canEdit() && folder in ['tests', 'docs'];
     }
     match /standard-drawings/{file} {
       allow read: if approved();
-      allow create: if request.auth != null && role() in ['admin', 'eo']
-        && request.resource.size < 25 * 1024 * 1024 && request.resource.contentType == 'application/pdf';
+      allow create: if isEO() && request.resource.size < 25 * 1024 * 1024 && request.resource.contentType == 'application/pdf';
+      allow delete: if isEO();
     }
   }
 }
