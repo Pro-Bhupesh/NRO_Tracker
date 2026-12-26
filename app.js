@@ -156,8 +156,7 @@ function vAuth() {
     <div class="hbrand"><div class="hname"><b>NRO</b> Tracker</div>${PIN}</div>
     <div class="tbe"><span>Track</span><span class="g">Build</span><span>Energise</span></div>
     </div>
-    <form class="dlg card" data-f="login"><div class="pad">${CRANE}
-    <div class="hname sm"><b>NRO</b> Tracker</div>
+    <form class="dlg card" data-f="login"><div class="pad"><img class="auth-logo" src="icon-512.png?v=3.0.4" alt="प्रगति NRO Tracker">
     <p class="note center">${TERRITORY} · PMC site records</p>
     ${DEMO ? `<p class="note center">Demo mode: Firebase is not configured yet. There are no sites; anything you add is kept only in this browser. Enter as:</p>
       <div class="row center">${[["admin", "Admin"], ["eo2", "EO"], ["pmc1", "PMC"], ["tm", "TM"]].map(u => `<button type="button" class="btn ghost" data-a="demo" data-v="${u[0]}">${u[1]}</button>`).join("")}</div>
