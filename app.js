@@ -1,6 +1,6 @@
-import { PHASES, OWN, ACTS, SALES_GROUPS, DISTRICTS, DRAW_SLOTS, DRAW_LEGACY, TERRITORY, LETTER_PREFIX, TARGET_DAYS, STALL_DAYS, UPDATE_DAYS_PER_WEEK, SITE_RADIUS_M, APP_VERSION, UPDATE_DAY_NEEDS_PHOTO, GANTT, GANTT_DAYS, TRADES, MACHINES, WEATHER, MATERIALS, HIND_BY, TESTS, DOC_CATS, DPR_GAP_DAYS, FORMATS, PMC1_SITES } from "./data.js?v=3.0";
-import { DRAW_LIB, DRAW_BASE, ACT_LIB } from "./drawings.js?v=3.0";
-import { initStore, DEMO, DEL, blankActs } from "./store.js?v=3.0";
+import { PHASES, OWN, ACTS, SALES_GROUPS, DISTRICTS, DRAW_SLOTS, DRAW_LEGACY, TERRITORY, LETTER_PREFIX, TARGET_DAYS, STALL_DAYS, UPDATE_DAYS_PER_WEEK, SITE_RADIUS_M, APP_VERSION, UPDATE_DAY_NEEDS_PHOTO, GANTT, GANTT_DAYS, TRADES, MACHINES, WEATHER, MATERIALS, HIND_BY, TESTS, DOC_CATS, DPR_GAP_DAYS, FORMATS, PMC1_SITES } from "./data.js?v=3.1.1";
+import { DRAW_LIB, DRAW_BASE, ACT_LIB } from "./drawings.js?v=3.1.1";
+import { initStore, DEMO, DEL, blankActs } from "./store.js?v=3.1.1";
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -22,7 +22,8 @@ const ERR = { "auth/invalid-credential": "Wrong User ID or password", "auth/wron
 let store, me = null, sites = [], users = [], letters = [], std = [], visitsAll = [], visitsAt = 0, visitsBusy = false;
 const sub = {}; // per-site loaded sub-collections
 const R = { tab: "dash", siteId: null, sub: "acts", week: weekStart(today()), fEO: "", letter: null, q: "", fs: "", fc: "", sort: "name", af: "", dp: [], dq: "", reg: "mat", rsite: "" };
-const L = { siteId: "", act: 0, type: "Delay", obs: "" };
+const L = { siteId: "", act: 0, type: "Delay", obs: "", text: null, ed: false }; // text: the preview as edited by the user, null = standard wording
+const LE = { id: null, text: "" }; // saved draft being edited
 
 const isAdmin = () => me.role === "admin";
 const isEO = () => me.role === "eo" || me.role === "admin";
@@ -99,6 +100,31 @@ function closeDlg() { if (!ovlOpen()) return; $("ovl").innerHTML = ""; try { if 
 function labelTables() { document.querySelectorAll("#main table.rt").forEach(t => { const hs = [...t.querySelectorAll("thead th")].map(th => th.textContent.trim()); t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => { if (i && hs[i] && !td.hasAttribute("colspan")) td.dataset.l = hs[i]; })); }); }
 
 /* ---------- photo handling ---------- */
+// File field with two choices: Camera and Choose file. Phones open their own camera app; computers show the webcam in the dialog.
+function picker(label, { accept = "image/*", req = false } = {}) {
+  return `<div class="pick full" role="group" aria-label="${esc(label)}"><span class="pick-l">${esc(label)}</span>
+    <div class="pick-b"><button type="button" class="btn ghost" data-a="pickcam">${ic("camera")}Camera</button><button type="button" class="btn ghost" data-a="pickfile">${ic("folder")}Choose file</button></div>
+    <input class="pick-in" name="file" type="file" accept="${accept}" data-accept="${accept}" tabindex="-1" aria-label="${esc(label)}"${req ? " required" : ""}><div class="pick-cam"></div><div class="pick-out note">No file chosen</div></div>`;
+}
+const isPhone = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // iPads report themselves as Mac
+let camStream = null;
+function stopCam() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; document.querySelectorAll(".pick-cam").forEach(x => x.innerHTML = ""); }
+function showPicked(box) {
+  const f = box.querySelector(".pick-in").files[0], out = box.querySelector(".pick-out"); out.textContent = f ? f.name : "No file chosen";
+  if (f && f.type.startsWith("image/")) { const i = new Image(), u = URL.createObjectURL(f); i.alt = "Selected photo"; i.onload = () => URL.revokeObjectURL(u); i.onerror = () => { URL.revokeObjectURL(u); i.remove(); }; i.src = u; out.prepend(i); }
+}
+async function openWebcam(box) {
+  stopCam();
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return toast("The camera needs a secure (https) page. Use Choose file instead.", true);
+  let st;
+  try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
+  catch (e) { return toast(e.name === "NotAllowedError" ? "Camera permission is blocked. Allow it in the browser's address bar, or use Choose file." : e.name === "NotFoundError" ? "No camera found on this computer. Use Choose file instead." : "The camera could not be started. Close other apps using it, or use Choose file.", true); }
+  if (!box.isConnected || camStream) { st.getTracks().forEach(t => t.stop()); return; } // dialog closed, or camera opened twice, while permission was asked
+  camStream = st;
+  const c = box.querySelector(".pick-cam"); c.innerHTML = `<video autoplay playsinline muted></video><div class="pick-b"><button type="button" class="btn" data-a="camsnap">${ic("camera")}Take photo</button><button type="button" class="btn ghost" data-a="camstop">Close camera</button></div>`;
+  c.querySelector("video").srcObject = st; c.scrollIntoView({ block: "nearest" });
+}
+new MutationObserver(() => { if (camStream && !document.querySelector(".pick-cam video")) stopCam(); }).observe($("ovl"), { childList: true }); // camera light goes off when the dialog closes
 function getPos() { return new Promise(r => { if (!navigator.geolocation) return r(null); navigator.geolocation.getCurrentPosition(p => r({ lat: p.coords.latitude, lng: p.coords.longitude }), () => r(null), { enableHighAccuracy: true, timeout: 8000 }); }); }
 function distM(a, b) { const k = Math.PI / 180, x = (b.lng - a.lng) * k * Math.cos((a.lat + b.lat) * k / 2), y = (b.lat - a.lat) * k; return Math.round(Math.sqrt(x * x + y * y) * 6371000); }
 async function compress(file, stamp) {
@@ -262,7 +288,7 @@ function vSite() {
   if (R.sub === "draw") body = `<section class="panel"><div class="ptitle"><h2>Site-specific drawings</h2></div><ul class="docs">${slotsFor(s).map(([k, n]) => { const x = s.draw && s.draw[k]; return `<li><div class="doc-i ${x ? "" : "miss"}">${ic("draw")}</div><div class="doc-m"><b>${n}</b><span>${x ? `Revision R${x.rev} · ${esc(x.by)}, ${fmt(x.date)}` : "Not uploaded yet"}${x && x.hist && x.hist.length ? " · earlier: " + x.hist.map(o => `<a href="${esc(o.url)}" target="_blank" rel="noopener">R${o.rev}</a>`).join(", ") : ""}</span></div><div class="row">${x && x.url ? `<a class="btn ghost sm" href="${esc(x.url)}" target="_blank" rel="noopener">Open</a>` : ""}${mk ? `<button class="btn sm ${x ? "ghost" : ""}" data-a="drawform" data-v="${k}">${ic("upload")}${x ? "New revision" : "Upload"}</button>` : ""}</div></li>`; }).join("")}</ul></section>`;
   if (R.sub === "log") body = `<section class="panel"><div class="ptitle"><h2>Update log</h2><span class="note">Newest first</span></div>${(d.updates || []).length ? `<div class="tw"><table class="rt"><thead><tr><th>Activity</th><th>Date</th><th>Entry</th><th>Note</th><th>By</th><th>Photo</th><th>EO review</th></tr></thead><tbody>${d.updates.map(u => `<tr><td>${u.act ? u.act + ". " + esc(actName(u.act)) : "All activities"}</td><td>${fmt(u.date)}</td><td>${esc(u.to || "Photo only")}</td><td>${esc(u.note || "")}</td><td>${esc(u.name)}</td><td>${u.photo ? `<a href="${esc(u.photo.url)}" target="_blank" rel="noopener">View</a>` : u.photoDeleted ? `<span class="note">Deleted by ${esc(u.photoDeleted.by)}</span>` : ""}</td><td>${u.chk ? chip("ok", "Reviewed by " + u.chk.by) : isEO() ? `<button class="btn ghost sm" data-a="review" data-v="${u.id}">Mark reviewed</button>` : chip("", "Not reviewed")}</td></tr>`).join("")}</tbody></table></div>` : empty("inbox", "No entries yet", "Every progress update by the PMC is listed here.")}</section>`;
   return head(`<button class="crumb-b d-only" data-a="back">${ic("back")}Projects</button>`, "") + `
-    <section class="hero st-${done ? "ok" : h[0] || "none"}"><div class="hero-main">${ring(o)}<div class="hero-t"><h2>${esc(s.name)}</h2><span>${esc(s.place)}${s.district ? ", " + esc(s.district) : ""}</span><div class="pc-tags"><span class="tag">${s.cat}</span>${done ? chip("ok", "Commissioned") : chip(h[0], h[1])}</div></div><div class="hero-btns"><button class="btn ghost sm" data-a="recmenu" title="Site record book">${ic("book")}<span>Record book</span></button>${canEdit() ? `<button class="btn ghost sm" data-a="siteform" data-v="${s.id}">${ic("edit")}<span>Edit</span></button>` : ""}</div></div>
+    <section class="hero st-${done ? "ok" : h[0] || "none"}"><div class="hero-main">${ring(o)}<div class="hero-t"><h2>${esc(s.name)}</h2><span>${esc(s.place)}${s.district ? ", " + esc(s.district) : ""}</span><div class="pc-tags"><span class="tag">${s.cat}</span>${done ? chip("ok", "Commissioned") : chip(h[0], h[1])}</div></div><div class="hero-btns"><button class="btn ghost sm" data-a="recmenu" title="Site record book">${ic("book")}<span>Record book</span></button>${canEdit() ? `<button class="btn ghost sm" data-a="siteform" data-v="${s.id}">${ic("edit")}<span>Edit</span></button>` : ""}${isAdmin() ? `<button class="btn ghost sm danger" data-a="delsiteform" data-v="${s.id}" title="Delete project" aria-label="Delete project">${ic("trash")}<span>Delete</span></button>` : ""}</div></div>
     <div class="hero-stats"><div><span>Contractor scope</span><b>${byOwner(s, "C")}%</b><div class="meter"><i style="width:${byOwner(s, "C")}%"></i></div></div><div><span>Dealer scope</span><b>${byOwner(s, "D")}%</b><div class="meter"><i style="width:${byOwner(s, "D")}%"></i></div></div>${done && s.commDate ? `<div><span>Work started</span><b>${fmtY(s.startDate) || "Not recorded"}</b></div><div><span>Commissioned on</span><b>${fmtY(s.commDate)}</b></div>` : `<div><span>Project day</span><b>${dayNo(s)} <small>of ${s.targetDays || TARGET_DAYS}</small></b></div><div><span>Target completion</span><b>${fmtY(target) || "Not set"}</b></div>`}</div>
     <details class="hero-more"><summary>Site details${ic("down")}</summary><div class="facts"><div><span>EO</span>${esc(s.eoName || "Not mapped")}</div><div><span>SO</span>${esc(s.soName || "Not mapped")}</div><div><span>PMC</span>${esc(s.pmcName || "Not assigned")}</div><div><span>Sales group</span>${esc(s.sg || "Not mapped")}</div><div><span>Dealer</span>${esc(s.dealer || "Not entered")}</div><div><span>Contractor</span>${esc(s.contractor || "Not entered")}</div><div><span>WBSE</span>${esc(s.wbse || "Not entered")}</div><div><span>Work started</span>${fmtY(s.startDate) || "Not entered"}</div><div><span>CC code</span>${esc(s.cc || "Not entered")}</div><div><span>Sales area</span>${esc(s.salesArea || "Not entered")}</div><div><span>Format</span>${esc(s.format || "Not entered")}</div>${s.commDate ? `<div><span>Commissioned on</span>${fmtY(s.commDate)}</div>` : ""}</div></details></section>
     <section class="stepper" aria-label="Project phases">${PHASES.map((ph, pi) => { const pp = phasePct(s, pi) || 0; return `<div class="stp ${pp === 100 ? "done" : pp > 0 ? "on" : ""}"><span class="stp-d">${pp === 100 ? ic("check") : pi + 1}</span><b>${ph[0]}</b><i>${pp}%</i></div>`; }).join("")}</section>
@@ -333,27 +359,44 @@ function vDraw() {
   <section class="panel"><div class="ptitle"><h2>Site-specific drawings</h2></div>${sites.length ? `<ul class="docs">${sites.map(s => `<li class="tap" data-a="opendraw" data-v="${s.id}" tabindex="0"><div class="doc-m"><b>${esc(s.name)}</b><div class="slots">${slotsFor(s).map(([k, n]) => { const x = s.draw && s.draw[k]; return chip(x ? "ok" : "bad", n.replace(" layout", "") + (x ? " R" + x.rev : " missing")); }).join("")}</div></div>${ic("right")}</li>`).join("")}</ul>` : empty("sites", "No projects", "Each project has slots for RO, electrical, earthing, product line, driveway and canopy layouts.")}</section>`;
 }
 
+const OBS_PH = "(enter the observation)";
 function letterBody() {
   const s = site(L.siteId); if (!s) return "";
   const i = L.act || firstOpen(s), x = s.acts[i], ow = owner(s, i), sd = stalledDays(s, i);
   const to = ow === "D" ? `The Dealer${s.dealer ? ", " + s.dealer : ""}\n${s.name}, ${s.place}` : ow === "C" || ow === "CD" ? `M/s ${s.contractor || "(contractor)"}\nContractor, ${s.name}` : `${OWN[ow]}\n${s.name}`;
   const text = L.type === "Delay"
     ? `Subject: Delay in "${actName(i)}" at ${s.name}\n\nThis refers to the NRO work in progress at ${s.name}, ${s.place}.\n\nAs recorded by the PMC, the activity "${actName(i)}", which is in your scope, stands at ${x.p}% ${sd ? `and has shown no progress for ${sd} days` : "and is behind schedule"}.${x.note ? ` Pending item: ${x.note}.` : ""} The site is on day ${dayNo(s)} of the ${s.targetDays || TARGET_DAYS}-day target.\n\nYou are requested to complete this work within 7 days of this letter and confirm completion to the PMC. Further delay will affect the commissioning schedule.`
-    : `Subject: Deviation from approved drawing in "${actName(i)}" at ${s.name}\n\nThis refers to the NRO work in progress at ${s.name}, ${s.place}.\n\nDuring the PMC site visit, the activity "${actName(i)}" was found to deviate from the approved drawing.\n\nObservation: ${L.obs || "(enter the observation)"}\n\nYou are requested to rectify the work as per the approved drawing within 7 days and inform the PMC for re-inspection. Work executed in deviation will not be accepted.`;
+    : `Subject: Deviation from approved drawing in "${actName(i)}" at ${s.name}\n\nThis refers to the NRO work in progress at ${s.name}, ${s.place}.\n\nDuring the PMC site visit, the activity "${actName(i)}" was found to deviate from the approved drawing.\n\nObservation: ${L.obs || OBS_PH}\n\nYou are requested to rectify the work as per the approved drawing within 7 days and inform the PMC for re-inspection. Work executed in deviation will not be accepted.`;
   return { to: ow === "D" ? "Dealer" : OWN[ow], text: `To,\n${to}\n\n${text}` };
 }
 const letterFull = l => `Ref: ${l.ref || "(draft, not issued)"}\nDate: ${fmtY(l.issued || l.date)}\n\n${l.body}\n\n\n${l.signName || ""}\n${l.signRole || "Engineering Officer"}\n${TERRITORY}`;
+const canEditLetter = l => isEO() && l.status !== "Issued"; // an issued letter is on record under its number and stays as sent
+const taText = t => "\n" + esc(t); // a textarea drops the first line break after its tag
+const ltText = () => L.text ?? letterBody().text;
+function ltPreview() {
+  const edited = L.text !== null, can = me.role !== "tm";
+  return `<section class="panel"><div class="ptitle"><h2>Preview${edited ? ` ${chip("warn", "Edited")}` : ""}</h2>${can ? `<div class="row">${edited ? `<button class="btn ghost sm" data-a="ltreset">Standard text</button>` : ""}${L.ed ? `<button class="btn sm" data-a="ltdone">Done</button>` : `<button class="btn ghost sm" data-a="ltpen">${ic("edit")}Edit</button>`}</div>` : ""}</div>${L.ed && can ? `<div class="pad"><textarea class="letter-ed" data-i="ltext" aria-label="Letter text">${taText(ltText())}</textarea></div>` : `<div class="letter flat">${esc(ltText())}</div>`}</section>`;
+}
+// Changing the site, type or activity rewrites the letter, so ask first when the text has been edited by hand
+function ltChange(apply) {
+  const go = () => { apply(); L.text = null; L.ed = false; };
+  if (L.text === null) { go(); render(); return; }
+  render(); confirmDlg("Replace your edited text?", "This change writes a new standard letter. The changes you made in the preview will be lost.", "Replace text", async () => go());
+}
 function vLetters() {
-  if (R.letter) { const l = letters.find(x => x.id === R.letter); if (l) return head(`<button class="crumb-b d-only" data-a="letterback">${ic("back")}Letters</button>`, `<button class="btn" data-a="print">Print or save as PDF</button>`) + `<div class="letter print">${esc(letterFull(l))}</div>`; }
-  const s = site(L.siteId), vis = letters.filter(l => site(l.siteId)), lb = letterBody();
+  if (R.letter) { const l = letters.find(x => x.id === R.letter); if (l) {
+    const back = `<button class="crumb-b d-only" data-a="letterback">${ic("back")}Letters</button>`;
+    if (LE.id === l.id && canEditLetter(l)) return head(back, "") + `<section class="panel lt-edit"><div class="ptitle"><h2>Edit draft</h2><div class="row"><button class="btn ghost sm" data-a="ltcancel">Cancel</button><button class="btn sm" data-a="ltsave">Save changes</button></div></div><div class="pad"><textarea class="letter-ed" data-i="ledit" aria-label="Letter text">${taText(LE.text)}</textarea><p class="hint">The reference number, date and signature are added by the app when the letter is issued.</p></div></section>`;
+    return head(back, `${canEditLetter(l) ? `<button class="btn ghost" data-a="ltedit" data-v="${l.id}">${ic("edit")}Edit</button>` : ""}<button class="btn" data-a="print"><span>Print<span class="d-only"> or save as PDF</span></span></button>`) + `<div class="letter print">${esc(letterFull(l))}</div>`; } }
+  const s = site(L.siteId), vis = letters.filter(l => l.status === "Issued" || site(l.siteId)), lb = letterBody();
   const form = !s ? empty("sites", "No projects available", "Letters are drafted against a project activity.") : `<div class="form">
       <label>Site<select data-c="ltsite">${sites.map(x => opt(x.id, x.name, L.siteId)).join("")}</select></label>
       <label>Type<select data-c="lttype">${opt("Delay", "Delay", L.type)}${opt("Deviation", "Deviation from standard", L.type)}</select></label>
       <label class="full">Activity<select data-c="ltact">${ACTS.map((a, k) => "CN".includes(s.acts[k + 1].s) ? "" : opt(k + 1, `${k + 1}. ${a[0]} (${OWN[owner(s, k + 1)]})${stalledDays(s, k + 1) ? " - stalled" : ""}`, L.act)).join("")}</select></label>
-      ${L.type === "Deviation" ? `<label class="full">Observation<textarea data-c="ltobs" rows="3" placeholder="What was found against the drawing">${esc(L.obs)}</textarea></label>` : ""}</div>
+      ${L.type === "Deviation" ? `<label class="full">Observation<textarea data-i="ltobs" rows="3" placeholder="What was found against the drawing">${esc(L.obs)}</textarea></label>` : ""}</div>
       <div class="row">${me.role !== "tm" ? `<button class="btn ghost" data-a="saveletter" data-v="Draft">Save as draft</button>` : ""}${isEO() ? `<button class="btn" data-a="saveletter" data-v="Issued">Issue letter</button>` : ""}</div>
       <p class="hint">${isEO() ? "Issuing gives the letter a reference number and your name." : "The PMC can save a draft. The EO issues it."}</p>`;
-  return `<div class="grid two"><section class="panel"><div class="ptitle"><h2>New letter</h2></div><div class="pad">${form}</div></section>${lb ? `<section class="panel"><div class="ptitle"><h2>Preview</h2></div><div class="letter flat">${esc(lb.text)}</div></section>` : ""}</div>
+  return `<div class="grid two"><section class="panel"><div class="ptitle"><h2>New letter</h2></div><div class="pad">${form}</div></section>${lb ? `<div id="ltprev">${ltPreview()}</div>` : ""}</div>
   <section class="panel"><div class="ptitle"><h2>Letter log</h2><span class="note">${vis.length} letters</span></div>${vis.length ? `<div class="tw"><table class="rt"><thead><tr><th>Subject</th><th>Ref</th><th>Date</th><th>Site</th><th>To</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${vis.map(l => `<tr><td>${esc(actName(l.act))}</td><td>${esc(l.ref || "Not issued")}</td><td>${fmtY(l.issued || l.date)}</td><td>${esc(l.siteName)}</td><td>${esc(l.to)}</td><td>${esc(l.type)}</td><td>${l.status === "Issued" ? chip("ok", "Issued") : chip("warn", "Draft by " + l.by)}</td><td><div class="row"><button class="btn ghost sm" data-a="viewletter" data-v="${l.id}">View</button>${l.status !== "Issued" && isEO() ? `<button class="btn sm" data-a="issueletter" data-v="${l.id}">Issue</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>` : empty("letters", "No letters yet", "Delay and deviation letters to dealers and contractors are logged here.")}</section>`;
 }
 
@@ -413,7 +456,7 @@ function actForm(i) {
     <label>Percent done (when in progress)<input name="p" type="number" min="1" max="99" value="${x.s === "W" ? x.p : ""}"></label></div>
     <label>Pending item or remark<input name="note" value="${esc(x.note)}" placeholder="e.g. chamber cover pending"></label>
     ${ACT_LIB[i] ? `<button type="button" class="btn ghost sm lib-link" data-a="libgo" data-v="${esc(ACT_LIB[i])}">${ic("folder")}Standard drawings: ${esc(ACT_LIB[i])}</button>` : ""}
-    <label>Photo (optional)<input name="file" type="file" accept="image/*" capture="environment"></label>
+    ${picker("Photo (optional)")}
     <p class="note">${UPDATE_DAY_NEEDS_PHOTO ? `A photo is optional, but only entries with a photo count towards the ${UPDATE_DAYS_PER_WEEK}-day rule.` : `A photo is optional. Any saved update counts towards the ${UPDATE_DAYS_PER_WEEK}-day rule.`}</p>`, "act", "Save update");
 }
 function scopeForm(i) {
@@ -487,7 +530,7 @@ const H = {
     $("o-msg").textContent = lines.length === ACTS.length ? `Filled ${n} rows. Check them, then save.` : `Found ${lines.length} lines but the template has ${ACTS.length} activities. Filled the first ${n}; check the rows before saving.`;
   },
   herepos: () => run(async () => { const p = await getPos(); if (!p) throw new Error("Location is not available. Allow location access and try again."); $("f-lat").value = p.lat.toFixed(6); $("f-lng").value = p.lng.toFixed(6); }),
-  photoform: () => { const s = site(R.siteId); dlg("Add photo", `<label>Activity<select name="i">${ACTS.map((a, k) => opt(k + 1, `${k + 1}. ${a[0]}`, firstOpen(s))).join("")}</select></label><label>Photo<input name="file" type="file" accept="image/*" capture="environment" required></label><label>Note<input name="note"></label>`, "photo", "Upload"); },
+  photoform: () => { const s = site(R.siteId); dlg("Add photo", `<label>Activity<select name="i">${ACTS.map((a, k) => opt(k + 1, `${k + 1}. ${a[0]}`, firstOpen(s))).join("")}</select></label>${picker("Photo", { req: true })}<label>Note<input name="note"></label>`, "photo", "Upload"); },
   measform: () => dlg("Add measurement", `<label>BOQ item<input name="item" required></label><div class="form"><label>Unit<select name="unit">${["m3", "m2", "m", "nos", "kg"].map(u => opt(u, u, "m3")).join("")}</select></label><label>Nos<input name="n" type="number" step="any" value="1" required></label><label>L<input name="l" type="number" step="any" value="1" required></label><label>B<input name="b" type="number" step="any" value="1" required></label><label>D<input name="d" type="number" step="any" value="1" required></label><label>BOQ qty<input name="boq" type="number" step="any"></label></div><p class="note">Leave a dimension as 1 when it does not apply.</p>`, "meas", "Add"),
   delmeas: v => run(async () => { await store.subDel(R.siteId, "meas", v); await refresh(); }),
   momform: () => dlg("Add MoM point", `<label>Point agreed<input name="t" required></label><div class="form"><label>Owner<select name="o">${["Dealer", "Contractor", "PMC", "BPCL"].map(o => opt(o, o)).join("")}</select></label><label>Target date<input name="d" type="date" value="${addDays(today(), 7)}"></label></div>`, "mom", "Add"),
@@ -505,10 +548,12 @@ const H = {
   plan: v => run(async () => { const [id, d] = v.split("|"), s = site(id); await store.patchSite(id, { ["plan." + d]: s.plan && s.plan[d] ? DEL : "planned" }); await refresh(); }),
   saveletter: v => run(async () => {
     const s = site(L.siteId), lb = letterBody(), i = L.act || firstOpen(s);
-    if (L.type === "Deviation" && !L.obs.trim()) throw new Error("Enter the observation for a deviation letter");
-    const l = { ts: new Date().toISOString(), date: today(), siteId: s.id, siteName: s.name, act: i, type: L.type, to: lb.to, body: lb.text, by: me.name, status: "Draft" };
+    const text = ltText().trim();
+    if (!text) throw new Error("The letter is empty");
+    if (L.type === "Deviation" && (text.includes(OBS_PH) || (L.text === null && !L.obs.trim()))) throw new Error("Enter the observation for a deviation letter");
+    const l = { ts: new Date().toISOString(), date: today(), siteId: s.id, siteName: s.name, act: i, type: L.type, to: lb.to, body: text, by: me.name, status: "Draft" };
     const id = await store.topAdd("letters", l); letters = await store.topList("letters");
-    if (v === "Issued") await issue(id); L.obs = ""; toast(v === "Issued" ? "Letter issued" : "Draft saved");
+    L.obs = ""; L.text = null; L.ed = false; if (v === "Issued") await issue(id); toast(v === "Issued" ? "Letter issued" : "Draft saved");
   }),
   issueletter: v => run(async () => { await issue(v); toast("Letter issued"); }),
   viewletter: v => { R.letter = v; render(); },
@@ -523,10 +568,9 @@ async function issue(id) {
 const C = {
   feo: v => { R.fEO = v; render(); },
   role: (v, el) => run(async () => { await store.setUser(el.dataset.v, { role: v }); users = await store.listUsers(); toast("Role updated"); }),
-  ltsite: v => { L.siteId = v; L.act = firstOpen(site(v)); render(); },
-  lttype: v => { L.type = v; render(); },
-  ltact: v => { L.act = +v; render(); },
-  ltobs: v => { L.obs = v; render(); }
+  ltsite: v => ltChange(() => { L.siteId = v; L.act = firstOpen(site(v)); }),
+  lttype: v => ltChange(() => { L.type = v; }),
+  ltact: v => ltChange(() => { L.act = +v; })
 };
 const F = {
   login: f => run(() => store.login(f.uid, f.pw)),
@@ -628,6 +672,77 @@ F.gitem = f => run(async () => {
   if (p >= 100 && !x.done) x.done = today(); if (p < 100) delete x.done;
   await store.patchSite(s.id, { ["sched." + n]: x }); closeDlg(); await refresh(); toast("Saved");
 });
+/* ---------- camera / choose file ---------- */
+Object.assign(H, {
+  pickcam: (v, b) => { const box = b.closest(".pick"), i = box.querySelector(".pick-in");
+    if (isPhone()) { i.accept = "image/*"; i.setAttribute("capture", "environment"); i.click(); } else openWebcam(box); },
+  pickfile: (v, b) => { const i = b.closest(".pick").querySelector(".pick-in"); stopCam(); i.accept = i.dataset.accept; i.removeAttribute("capture"); i.click(); },
+  camstop: () => stopCam(),
+  camsnap: (v, b) => { const box = b.closest(".pick"), vid = box.querySelector("video"); if (!vid.videoWidth) return toast("The camera is still starting. Try again in a moment.", true);
+    const c = document.createElement("canvas"); c.width = vid.videoWidth; c.height = vid.videoHeight; c.getContext("2d").drawImage(vid, 0, 0);
+    c.toBlob(bl => { const dt = new DataTransfer(); dt.items.add(new File([bl], `Camera_${today()}_${hhmm().replace(":", "")}.jpg`, { type: "image/jpeg" })); box.querySelector(".pick-in").files = dt.files; stopCam(); showPicked(box); }, "image/jpeg", .92); }
+});
+document.addEventListener("change", e => { if (e.target.classList.contains("pick-in")) showPicked(e.target.closest(".pick")); });
+
+/* ---------- letter editing ---------- */
+Object.assign(H, {
+  ltpen: () => { L.ed = true; render(); },
+  ltdone: () => { L.ed = false; render(); },
+  ltreset: () => confirmDlg("Go back to the standard text?", "The changes you made in the preview will be lost.", "Use standard text", async () => { L.text = null; L.ed = false; }),
+  ltedit: v => { const l = letters.find(x => x.id === v); if (!l) return; if (LE.id !== v) { LE.id = v; LE.text = l.body; } render(); },
+  ltcancel: () => { LE.id = null; render(); },
+  ltsave: () => run(async () => {
+    const id = LE.id, body = LE.text.trim(); if (!body) throw new Error("The letter is empty");
+    letters = await store.topList("letters"); const l = letters.find(x => x.id === id);
+    if (!l || !canEditLetter(l)) { LE.id = null; throw new Error("This letter has already been issued, so it can no longer be changed"); }
+    await store.topPatch("letters", id, { body, editedBy: me.name, editedAt: new Date().toISOString() });
+    LE.id = null; letters = await store.topList("letters"); toast("Draft updated");
+  })
+});
+document.addEventListener("input", e => {
+  const k = e.target.dataset.i, v = e.target.value;
+  if (k === "ledit") LE.text = v;
+  if (k === "ltext") L.text = v;
+  if (k === "ltobs") { // keep the preview in step while typing, also inside text that was edited by hand
+    if (L.text !== null) L.text = L.text.replace("Observation: " + (L.obs || OBS_PH), () => "Observation: " + (v || OBS_PH));
+    L.obs = v; const el = $("ltprev"); if (el) el.innerHTML = ltPreview();
+  }
+});
+
+/* ---------- delete a project (admin) ---------- */
+const SITE_SUBS = ["updates", "visits", "meas", "mom", "daily", "mat", "hind", "test", "docs"];
+H.delsiteform = v => { const s = site(v); if (!s || !isAdmin()) return;
+  dlg("Delete project", `<input type="hidden" name="id" value="${esc(s.id)}"><p><b>${esc(s.name)}</b>, ${esc(s.place)} (${overall(s)}% complete) will be deleted with its activities, photos, drawings, daily reports, registers, visits, measurements, MoM, documents and draft letters.</p>
+    <p class="note">This cannot be undone. If you may need the data later, cancel and save the Record book first. Issued letters stay in the letter log.</p>
+    <label>Type the site name to confirm<input name="confirm" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${esc(s.name)}"></label>`, "delsite", "Delete project"); };
+F.delsite = f => run(async () => {
+  const s = site(f.id), norm = x => x.trim().replace(/\s+/g, " ").toLowerCase();
+  if (!isAdmin()) throw new Error("Only the admin can delete a project");
+  if (!s) throw new Error("This project has already been deleted");
+  if (norm(f.confirm) !== norm(s.name)) throw new Error("The name does not match. Type the site name exactly as shown.");
+  if (!DEMO && navigator.onLine === false) throw new Error("No network connection");
+  const n = await deleteSite(s);
+  if (L.siteId === s.id) Object.assign(L, { siteId: "", act: 0, obs: "", text: null, ed: false });
+  delete sub[s.id]; visitsAll = []; visitsAt = 0; R.tab = "sites"; R.siteId = null;
+  closeDlg(); await refresh();
+  toast(n ? `Project deleted, but ${n} file${n > 1 ? "s" : ""} could not be removed from Storage` : "Project deleted", !!n);
+});
+// The site document goes last: if the network drops midway the project is still listed and Delete can be run again.
+async function deleteSite(s) {
+  let failed = 0;
+  const rm = async path => { if (path) await store.removeFile(path).catch(e => { console.error(e); failed++; }); };
+  for (const name of SITE_SUBS) {
+    for (let list; (list = await store.subList(s.id, name, 200)).length;)
+      await Promise.all(list.map(async x => { await rm(x.photo && x.photo.path); await rm(x.file && x.file.path); await store.subDel(s.id, name, x.id); }));
+  }
+  for (const [slot, x] of Object.entries(s.draw || {})) { // current drawing and every earlier revision
+    await rm(x.path); for (const h of x.hist || []) await rm(`sites/${s.id}/drawings/${slot}_R${h.rev}.pdf`);
+  }
+  const drafts = (await store.topList("letters", 5000)).filter(l => l.siteId === s.id && l.status !== "Issued");
+  await Promise.all(drafts.map(l => store.topDel("letters", l.id)));
+  await store.delSite(s.id);
+  return failed;
+}
 Object.assign(C, { fcat: v => { R.fc = v; render(); }, sort: v => { R.sort = v; render(); }, feo: v => { R.fEO = v; render(); } });
 F.confirm = () => { const fn = confirmFn; confirmFn = null; closeDlg(); if (fn) run(fn); };
 window.addEventListener("popstate", e => {
@@ -649,6 +764,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
 document.addEventListener("change", e => { const c = e.target.dataset.c; if (c && C[c]) C[c](e.target.value, e.target); });
 document.addEventListener("submit", e => {
   const form = e.target.closest("form[data-f]"); if (!form) return; e.preventDefault();
+  if (form.querySelector(".pick-cam video")) return toast("Take the photo or close the camera first", true);
   const f = {}, files = {}; new FormData(form).forEach((v, k) => { if (v instanceof File) { if (v.size) files[k] = v; } else f[k] = v; });
   form.querySelectorAll("select[disabled]").forEach(s => f[s.name] = s.value);
   F[form.dataset.f](f, files);
@@ -770,7 +886,7 @@ function testForm() {
     <label>Unit<input name="unit" id="t-unit" value="${esc(TESTS[0][1])}"></label>
     <label>Verdict<select name="result">${opt("", "Work it out from the values")}${opt("Pass", "Pass")}${opt("Fail", "Fail")}${opt("Awaited", "Awaited")}</select></label>
     <label class="full">Testing agency / witnessed by<input name="agency" placeholder="e.g. KLE lab, TPIA, PMC"></label>
-    <label class="full">Test report (PDF or photo, optional)<input name="file" type="file" accept="application/pdf,image/*"></label></div>
+    ${picker("Test report (PDF or photo, optional)", { accept: "application/pdf,image/*" })}</div>
     <p class="note">For strength, compaction and insulation the result must be at least the specified value; for earthing resistance at most. For pressure tests choose the verdict.</p>`, "test", "Save");
 }
 
@@ -788,7 +904,7 @@ function docForm() {
     <label>Document date<input name="date" type="date" value="${today()}"></label>
     <label class="full">Title<input name="title" required placeholder="e.g. HESCOM sanction letter, RA bill 2"></label>
     <label class="full">Reference no (optional)<input name="ref"></label>
-    <label class="full">File (PDF, photo, Word or Excel, up to 25 MB)<input name="file" type="file" required accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx"></label></div>`, "doc", "Upload");
+    ${picker("File (PDF, photo, Word or Excel, up to 25 MB)", { req: true, accept: "application/pdf,image/*,.doc,.docx,.xls,.xlsx" })}</div>`, "doc", "Upload");
 }
 
 /* ---------------- Excel helpers ---------------- */

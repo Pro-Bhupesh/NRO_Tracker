@@ -16,7 +16,7 @@ export const UPDATE_DAYS_PER_WEEK = 3;
 export const UPDATE_DAY_NEEDS_PHOTO = true; // true: only an update with a photo counts as an update day; false: any saved update counts
 export const SITE_RADIUS_M = 300;   // check-in within this distance of the site counts as "at site"
 export const ID_DOMAIN = "nro-tracker.local"; // User IDs are stored in Firebase Auth as <id>@<this domain>; do not change after users exist
-export const APP_VERSION = "3.0.3"; // shown on the sign-in page and in the account menu, so you can tell which version a device is running
+export const APP_VERSION = "3.1.1"; // shown on the sign-in page and in the account menu, so you can tell which version a device is running
 // Bar chart (Gantt) for NRO construction: [work, standard days, standard start day counted from the work start date, enclosures]
 // Standard 60-day plan as per the BPCL bar chart. Each site can change its own dates on the Timeline tab.
 export const GANTT = [
