@@ -1,7 +1,7 @@
 // Data layer. Uses Firebase when firebase-config.js is filled in, otherwise a local demo store.
 // firebase-config.js is loaded as a plain script before the app and sets window.NRO_FIREBASE_CONFIG
 const firebaseConfig = window.NRO_FIREBASE_CONFIG || {};
-import { ACTS, ID_DOMAIN } from "./data.js?v=2.5";
+import { ACTS, ID_DOMAIN } from "./data.js?v=3.1.1";
 
 export const DEMO = !firebaseConfig.apiKey;
 export const DEL = { __del: true }; // pass as a value in a patch to delete that field
@@ -44,6 +44,7 @@ async function firebaseStore() {
     listSites: async () => rows(await F.getDocs(F.collection(db, "sites"))),
     createSite: async data => (await F.addDoc(F.collection(db, "sites"), data)).id,
     patchSite: (id, patch) => F.updateDoc(F.doc(db, "sites", id), fix(patch)),
+    delSite: id => F.deleteDoc(F.doc(db, "sites", id)), // the site document only; its records are removed first by the app
     subList: async (sid, name, n = 200) => rows(await F.getDocs(F.query(F.collection(db, "sites", sid, name), F.orderBy("ts", "desc"), F.limit(n)))),
     subAdd: async (sid, name, doc) => (await F.addDoc(F.collection(db, "sites", sid, name), doc)).id,
     subPatch: (sid, name, id, patch) => F.updateDoc(F.doc(db, "sites", sid, name, id), fix(patch)),
@@ -51,6 +52,7 @@ async function firebaseStore() {
     topList: async (name, n = 200) => rows(await F.getDocs(F.query(F.collection(db, name), F.orderBy("ts", "desc"), F.limit(n)))),
     topAdd: async (name, doc) => (await F.addDoc(F.collection(db, name), doc)).id,
     topPatch: (name, id, patch) => F.updateDoc(F.doc(db, name, id), fix(patch)),
+    topDel: (name, id) => F.deleteDoc(F.doc(db, name, id)),
     async upload(path, blob) {
       const r = S.ref(st, path);
       await S.uploadBytes(r, blob, { contentType: blob.type });
@@ -100,6 +102,7 @@ function localStore() {
     async listSites() { return clone(Object.entries(db.sites).map(([id, s]) => ({ id, ...s }))); },
     async createSite(data) { const id = uid(); db.sites[id] = clone(data); save(); return id; },
     async patchSite(id, patch) { apply(db.sites[id], clone(patch)); Object.entries(patch).forEach(([k, v]) => { if (v === DEL) setPath(db.sites[id], k, DEL); }); save(); },
+    async delSite(id) { delete db.sites[id]; delete db.subs[id]; save(); },
     async subList(sid, name, n = 200) { return clone(byTs(sub(sid, name)).slice(0, n)); },
     async subAdd(sid, name, doc) { const id = uid(); sub(sid, name).push({ id, ...clone(doc) }); save(); return id; },
     async subPatch(sid, name, id, patch) { apply(sub(sid, name).find(x => x.id === id), patch); save(); },
@@ -107,6 +110,7 @@ function localStore() {
     async topList(name, n = 200) { return clone(byTs(db.tops[name] || []).slice(0, n)); },
     async topAdd(name, doc) { const id = uid(); (db.tops[name] = db.tops[name] || []).push({ id, ...clone(doc) }); save(); return id; },
     async topPatch(name, id, patch) { apply(db.tops[name].find(x => x.id === id), patch); save(); },
+    async topDel(name, id) { db.tops[name] = (db.tops[name] || []).filter(x => x.id !== id); save(); },
     async upload(path, blob) {
       if (blob.type.startsWith("image/")) return { path, url: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }) };
       return { path, url: URL.createObjectURL(blob) };

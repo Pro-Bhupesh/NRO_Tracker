@@ -1,5 +1,5 @@
 (() => {
-  // ../../../../tmp/tmp.haxaZAdBVf/data.js
+  // src/data.js
   var PHASES = [["Site preparation", 15], ["Structures", 15], ["Tank and pipeline", 25], ["Electrical and automation", 15], ["Drainage and driveway", 20], ["Branding and commissioning", 10]];
   var OWN = { P: "Consultant", D: "Dealer", C: "Contractor", CD: "Contractor / Dealer", S: "Signage vendor" };
   var ACTS = [["Marking / line out for dealer", 0, "P", "P"], ["Demolition", 0, "D", "D"], ["Site cutting", 0, "D", "D"], ["Filling", 0, "D", "D"], ["Levelling", 0, "D", "D"], ["Compaction", 0, "D", "D"], ["Retaining wall", 0, "D", "D"], ["Compound wall", 0, "D", "D"], ["Water connection", 0, "D", "D"], ["Electrical connection / transformer", 0, "D", "D"], ["Marking for contractor", 0, "P", "P"], ["Canopy foundation (4 nos)", 1, "C", "D"], ["Sales building", 1, "C", "D"], ["Tank installation", 2, "C", "C"], ["Tank testing", 2, "C", "C"], ["ID signage foundation", 1, "C", "C"], ["Pipeline work", 2, "C", "C"], ["Pipeline testing", 2, "C", "C"], ["Pump installation", 2, "C", "C"], ["STP installation", 2, "C", "C"], ["MLD fixing", 2, "C", "C"], ["Pump island", 2, "C", "C"], ["Nosing / tiling", 2, "C", "C"], ["Pipe for electrical & chambers", 3, "C", "C"], ["Pipe for automation cables & chambers", 3, "C", "C"], ["Pipe for canopy drain & chambers", 4, "C", "D"], ["Main drain - culvert RCC", 4, "C", "D"], ["Open drain", 4, "C", "D"], ["Septic tank & soak pit", 4, "C", "D"], ["GSB / WMM", 4, "C", "D"], ["Driveway pavers", 4, "C", "D"], ["Approach pavers", 4, "D", "D"], ["Buffer", 4, "C", "D"], ["Kerb wall - BBM / kerb stone", 4, "D", "D"], ["Panel", 3, "C", "C"], ["Electrical cabling and finishing", 3, "CD", "CD"], ["Earthing", 3, "CD", "CD"], ["GI strips", 3, "CD", "CD"], ["UPS", 3, "C", "C"], ["Stabilizers", 3, "C", "C"], ["Light poles", 3, "D", "D"], ["ID signage installation", 5, "S", "S"], ["Canopy", 5, "D", "D"], ["RVI", 5, "D", "D"], ["DU stamping", 5, "D", "D"], ["Nozzle sales", 5, "D", "D"], ["Landscaping / gardening", 5, "D", "D"], ["Compressor & air tower", 5, "D", "D"], ["FE & EN buckets", 5, "D", "D"], ["DG", 5, "D", "D"], ["Misc items", 5, "D", "D"], ["All finishing / handover to company", 5, "CD", "CD"]];
@@ -15,7 +15,7 @@
   var UPDATE_DAY_NEEDS_PHOTO = true;
   var SITE_RADIUS_M = 300;
   var ID_DOMAIN = "nro-tracker.local";
-  var APP_VERSION = "3.0.3";
+  var APP_VERSION = "3.1.1";
   var GANTT = [
     ["Initial levels & finalisation of FDL", 1, 1, "Level layout"],
     ["Earth pit (HD) tank works", 10, 2, "Photos"],
@@ -83,12 +83,12 @@
     ["266578", "SHREE RENUKA DEVI PETROLEUM", "Uppin Betageri", "Dharwad", "HIGHWAY", "Dharwad Retail", "2026-06-01"]
   ];
 
-  // ../../../../tmp/tmp.haxaZAdBVf/drawings.js
+  // src/drawings.js
   var DRAW_BASE = "https://pro-bhupesh.github.io/BPCL_Standard_Drawings/Std%20Drawings/";
   var DRAW_LIB = [{ "t": "Tanks", "k": [{ "t": "10 KL", "k": [{ "t": "Earth pit", "f": "Mechanical/INSTALLATION OF 10 KL CYLINDRICAL UNDERGROUND TANK IN EARTHEN PIT.pdf", "d": "10 KL in earthen pit \u2014 hydraulic test 0.36 kg/cm\xB2, dip rod 3220mm" }, { "t": "Earth pit with holding-down arrangement", "f": "Mechanical/INSTALLATION OF 10 KL TANK IN EARTH PIT WITH HOLDING DOWN ARRANGEMENT.pdf", "d": "10 KL with anti-buoyancy holding down arrangement" }, { "t": "Masonry pit", "f": "Mechanical/INSTALLATION OF 10 KL CYLINDRICAL UNDERGROUND TANK IN MASONRY PIT.pdf", "d": "10 KL in masonry pit \u2014 CM 1:3 plaster, soft earth backfill simultaneously" }, { "t": "Masonry pit with RCC slab on top", "f": "Mechanical/INSTALLATION OF 10 KL UG TANK IN MASONARY PIT  WITH RCC SLAB ON TOP.pdf", "d": "10 KL masonry pit with RCC slab on top \u2014 vent and suction before slab pour" }, { "t": "Tank fabrication drawing", "f": "Mechanical/Tank Fab Drawing_10-KL.pdf", "d": "10 KL cylindrical UG tank fabrication drawing" }] }, { "t": "15 KL", "k": [{ "t": "Earth pit", "f": "Mechanical/INSTALLATION OF 15KL CYLINDRICAL UNDERGROUND TANK IN EARTHEN PIT.pdf", "d": "15 KL in earthen pit \u2014 hydraulic test 0.36 kg/cm\xB2" }, { "t": "Earth pit with holding-down arrangement", "f": "Mechanical/INSTALLATION OF 15 KL TANK IN EARTH PIT WITH HD ARRANGEMENT.pdf", "d": "15 KL earth pit with holding down arrangement" }, { "t": "Masonry pit", "f": "Mechanical/INSTALLATION OF 15 KL CYLINDRICAL UNDERGROUND TANK IN MASONRY PIT.pdf", "d": "15 KL in masonry pit" }, { "t": "Masonry pit with holding-down arrangement", "f": "Mechanical/INSTALLATION OF 15 KL TANK IN MASONRY PIT WITH HD ARRANGEMENT.pdf", "d": "15 KL masonry pit with HD arrangement" }, { "t": "Masonry pit with RCC slab on top", "f": "Mechanical/INSTALLATION OF 15 KL TANK IN MASONRY PIT WITH RCC SLAB ON TOP.pdf", "d": "15 KL masonry pit with RCC slab on top" }, { "t": "Masonry pit with sleeper beam on top", "f": "Mechanical/INSTALLATION OF 15 KL TANK IN MASONRY PIT WITH SLEEPER BEAM ON TOP.pdf", "d": "15 KL with sleeper beam on top" }, { "t": "Tank fabrication drawing", "f": "Mechanical/Tank Fab Drawing_15-KL.pdf", "d": "15 KL cylindrical UG tank fabrication drawing" }] }, { "t": "20 KL", "k": [{ "t": "Earth pit", "f": "Mechanical/INSTALLATION OF 20 KL TANK IN EARTH PIT.pdf", "d": "20 KL in earthen pit \u2014 standard installation" }, { "t": "Earth pit with holding-down arrangement", "f": "Mechanical/INSTALLATION OF 20 KL TANK IN EARTH PIT WITH HD ARRANGEMENT.pdf", "d": "20 KL earth pit with HD arrangement" }, { "t": "Masonry pit", "f": "Mechanical/INSTALLATION OF 20 KL CYLINDRICAL UNDERGROUND TANK IN MASONRY PIT.pdf", "d": "20 KL in masonry pit" }, { "t": "Masonry pit with holding-down arrangement", "f": "Mechanical/INSTALLATION OF 20 KL TANK IN MASONRY PIT WITH HD ARRANGEMENT.pdf", "d": "20 KL masonry pit with HD arrangement" }, { "t": "Masonry pit with RCC slab on top", "f": "Mechanical/INSTALLATION OF 20 KL TANK IN MASONRY PIT WITH RCC SLAB ON TOP.pdf", "d": "20 KL masonry pit with RCC slab" }, { "t": "Masonry pit with sleeper beam on top", "f": "Mechanical/INSTALLATION OF 20 KL TANK IN MASONRY PIT WITH RCC SLEEPER BEAM ON TOP.pdf", "d": "20 KL with RCC sleeper beam" }, { "t": "Tank fabrication drawing", "f": "Mechanical/Tank Fab Drawing_20-KL.pdf", "d": "20 KL cylindrical UG tank fabrication drawing" }] }, { "t": "45 KL", "k": [{ "t": "Earth pit", "f": "Mechanical/INSTALLATION OF 45 KL CYLINDRICAL UNDERGROUND TANK IN EARTHEN PIT.pdf", "d": "45 KL in earthen pit" }, { "t": "Earth pit with holding-down arrangement", "f": "Mechanical/INSTALLATION OF 45 KL TANK IN EARTH PIT WITH HD ARRANGEMENT.pdf", "d": "45 KL earth pit with HD arrangement" }, { "t": "Masonry pit with holding-down arrangement", "f": "Mechanical/INSTALLATION OF 45 KL UG TANK IN MASONARY PIT  WITH HOLDING DOWN ARRANGEMENT.pdf", "d": "45 KL masonry pit with HD \u2014 150mm BM wall CM 1:3, PCC 1:3:6, 10mm plaster" }, { "t": "Masonry pit with RCC slab on top", "f": "Mechanical/INSTALLATION OF 45 KL UG TANK IN MASONARY PIT  WITH R.C.C. SLAB ON TOP.pdf", "d": "45 KL RCC slab \u2014 20mm at 150mm c/c main bars, 700\xD7700mm manhole. Vent and suction before slab" }, { "t": "Tank fabrication drawing", "f": "Mechanical/Tank Fab Drawing_45-KL.pdf", "d": "45 KL cylindrical UG tank fabrication drawing" }] }, { "t": "70 KL", "k": [{ "t": "Tank fabrication drawing", "f": "Mechanical/Tank Fab Drawing_70-KL.pdf", "d": "70 KL cylindrical UG tank fabrication drawing" }] }, { "t": "Common to all tanks", "k": [{ "t": "Locking arrangements for dip and fill cap", "f": "Mechanical/LOCKING ARRANGEMENTS FOR DIP AND FILL CAP.pdf", "d": "Locking arrangement for tank dip rod and fill cap" }, { "t": "Tank installation details - complete set", "f": "Mechanical/Tank Installation Details - Complete Set.pdf", "d": "Complete scanned set \u2014 36 pages covering all tank sizes 10/15/20/45 KL, all pit types and HD arrangements" }] }] }, { "t": "Sales building", "k": [{ "t": "B-0 type", "k": [{ "t": "Sheet 1", "f": "Civil/Sales Building/B-0 Type/Sales Building B-0 Type - Sheet 1.pdf", "d": "Sales building B-0 type Sheet 1" }, { "t": "Sheet 2", "f": "Civil/Sales Building/B-0 Type/Sales Building B-0 Type - Sheet 2.pdf", "d": "Sales building B-0 type Sheet 2" }, { "t": "Sheet 3", "f": "Civil/Sales Building/B-0 Type/Sales Building B-0 Type - Sheet 3.pdf", "d": "Sales building B-0 type Sheet 3" }, { "t": "Sheet 4", "f": "Civil/Sales Building/B-0 Type/Sales Building B-0 Type - Sheet 4.pdf", "d": "Sales building B-0 type Sheet 4" }] }, { "t": "Sales buildings -standards", "f": "Civil/Sales Building/SALES BUILDINGS  -STANDARDS.pdf", "d": "4 types: B0 normal RO, B0/2 rural or space constraint, B1 NH with toilets, B2 NH high potential. Signed 2022" }, { "t": "Standard sales building half-B0 (oct 2025)", "f": "Civil/Sales Building/Standard Sales Building Half-B0 (Oct 2025).pdf", "d": "Half B0 building \u2014 Sales, Manager, DSM Change, Lube, Toilets rooms. Somany/Kajaria/Johnson tiles 600\xD7600mm. Oct 2025" }] }, { "t": "Canopy", "k": [{ "t": "Canopy column foundation indicative", "f": "Canopy/CANOPY COLUMN FOUNDATION INDICATIVE.pdf", "d": "Canopy footing 650\xD7650\xD72000mm deep \u2014 8\xD716mm bars, 8 rings at 150mm c/c, 25mm dia\xD71000mm anchor bolts 8 nos, M20 RCC" }, { "t": "Canopy indicative drawing", "f": "Canopy/CANOPY INDICATIVE DRAWING.pdf", "d": "Canopy structural BOM \u2014 Column 400\xD7200\xD76mm (6.5m\xD71.2m, 56.52 kg/m), base plate 20mm 650\xD7550mm, total 1469kg per column" }] }, { "t": "Civil works", "k": [{ "t": "Brick on edge tank farm", "f": "Civil/BRICK ON EDGE TANK FARM.pdf", "d": "Brick on edge tank farm construction detail" }, { "t": "Chevron marking NH sites -IRC 35", "f": "Civil/CHEVRON MARKING NH SITES -IRC 35.pdf", "d": "IRC-35 NH chevron marks \u2014 deceleration 32.88m, acceleration 55.3m, 600mm white chevron, 6m spacing" }, { "t": "Compound wall", "f": "Civil/COMPOUND WALL.pdf", "d": "Brick masonry compound wall \u2014 230mm thick, 9\xD79 inch pillars, C.M. 1:4 plaster, max 8ft span" }, { "t": "Door -windows AL sections", "f": "Civil/DOOR -WINDOWS AL SECTIONS.pdf", "d": "Aluminium door and window sections \u2014 AL profiling 101\xD745\xD72.10mm, off-white powder coating" }, { "t": "Fencing - barbed wire and chain link", "f": "Civil/FENCING - BARBED WIRE AND CHAIN LINK.pdf", "d": "4.5 to 6ft boundary wall with barbed wire and chain link fencing" }, { "t": "Fencing sheet", "f": "Civil/FENCING SHEET.pdf", "d": "Fencing sheet standard for BPCL RO boundary" }, { "t": "Hoardings", "f": "Civil/HOARDINGS.pdf", "d": "BPCL standard hoarding structure detail" }, { "t": "Hume pipe laying", "f": "Civil/HUME PIPE LAYING.pdf", "d": "Hume pipe laying standard \u2014 IS code 456 SP-16" }, { "t": "Kerb stone typical -paver works", "f": "Civil/KERB STONE TYPICAL -PAVER WORKS.pdf", "d": "Kerb stone profile for paver driveway edge finishing" }, { "t": "Level explained-typical urban RO other than NH", "f": "Civil/LEVEL EXPLAINED-TYPICAL URBAN RO OTHER THAN NH.pdf", "d": "Urban RO level drawing \u2014 tank slab 127mm below FDL, pedestal 200mm above FDL, building floor 300mm above FDL" }, { "t": "Manhole chambers", "f": "Civil/MANHOLE CHAMBERS.pdf", "d": "MS manhole frame and cover \u2014 sizes 450\xD7450, 600\xD7600, 900\xD7900mm. ISA 50\xD750\xD76 frame. BPCL Drg BP/RET/MH/1" }, { "t": "Pedestal guard", "f": "Civil/PEDESTAL GUARD.pdf", "d": "Dispenser pedestal guard detail" }, { "t": "Pump island with polycrete nosing", "f": "Civil/PUMP ISLAND WITH POLYCRETE NOSING.pdf", "d": "Pump island with polycrete nosing \u2014 standard RO layout" }, { "t": "Rain water harvesting for normal soil", "f": "Civil/RAIN WATER HARVESTING FOR NORMAL SOIL.pdf", "d": "Rain water harvesting pit for normal soil" }, { "t": "Septic tank", "f": "Civil/SEPTIC TANK.pdf", "d": "Septic tank with chloring chamber \u2014 capacity table 10 to 100 users" }, { "t": "Soak pit", "f": "Civil/SOAK PIT.pdf", "d": "Soak pit 2500\xD73000mm \u2014 honeycomb brick wall, brick ballast, 150mm SW pipe, RCC slab cover" }, { "t": "SOR brick works", "f": "Civil/SOR Brick Works.pdf", "d": "Schedule of Rates \u2014 brick works reference (scanned)" }] }, { "t": "Culverts", "k": [{ "t": "Iron grating RCC culvert", "f": "Culvert/Iron Grating RCC CULVERT.pdf", "d": "RCC culvert with iron grating \u2014 ISA 65\xD765\xD76 frame, 40\xD710mm flat" }, { "t": "RCC culvert", "f": "Culvert/RCC CULVERT.pdf", "d": "RCC culvert M20 \u2014 base slab 200mm T12@125mm, walls 12# and 16# at 150mm, PCC 1:4:8 100mm. BPCL drg by M.Gopi" }, { "t": "MS grating culvert", "f": "Culvert/ms grating culvert.pdf", "d": "MS grating culvert variant" }] }, { "t": "Electrical and earthing", "k": [{ "t": "Earth pit drawing IS 3043 2018", "f": "Electrical/EARTH PIT DRAWING IS 3043 2018.pdf", "d": "IS 3043:2018 \u2014 pipe electrode and plate electrode earth pit. GI and Cu variants" }, { "t": "Earthing layout typical RO", "f": "Electrical/EARTHING LAYOUT TYPICAL RO.pdf", "d": "16-point RO earthing layout \u2014 E1/E2 panel, E6/E7 neutral, E8/E9 UPS/MPD, E10\u2013E12 tanks, E13\u2013E16 DG. Cu plate and GI pipe types" }, { "t": "Earthing system for tank lorry", "f": "Electrical/EARTHING SYSTEM FOR TANK LORRY.pdf", "d": "Tank lorry static discharge earthing system" }, { "t": "Eletrical panels", "f": "Electrical/ELETRICAL PANELS.pdf", "d": "Electrical panels \u2014 Urban/Highway type and Rural type" }] }, { "t": "High mast", "k": [{ "t": "17 m high mast", "k": [{ "t": "Inland", "k": [{ "t": "High mast drawing", "f": "HME/BPCL 17MTR INLAND HMS.pdf", "d": "17m inland HMS assembly drawing" }, { "t": "Design calculation", "f": "HME/17MTR INLAND DESIGN CALCULATION_compressed.pdf", "d": "17m inland HMS structural design calculations" }] }, { "t": "Coastal", "k": [{ "t": "High mast drawing", "f": "HME/BPCL 17MTR COASTAL HMS.pdf", "d": "17m coastal HMS \u2014 enhanced wind and salt protection" }, { "t": "Design calculation", "f": "HME/17MTR COASTAL DESIGN CALCULATION_compressed.pdf", "d": "17m coastal HMS structural design calculations" }] }] }, { "t": "22 m high mast", "k": [{ "t": "Inland", "k": [{ "t": "High mast drawing", "f": "HME/BPCL 22MTR INLAND HMS.pdf", "d": "22m inland HMS assembly drawing" }, { "t": "Design calculation", "f": "HME/22MTR INLAND DESIGN CALCULATION_compressed.pdf", "d": "22m inland HMS structural design calculations" }] }, { "t": "Coastal", "k": [{ "t": "High mast drawing", "f": "HME/BPCL 22MTR COASTAL HMS.pdf", "d": "22m coastal HMS" }, { "t": "Design calculation", "f": "HME/22MTR COASTAL DESIGN CALCULATION_compressed.pdf", "d": "22m coastal HMS structural design calculations" }] }] }, { "t": "Common", "k": [{ "t": "BPCL foundation bolts", "f": "HME/BPCL FOUNDATION BOLTS.pdf", "d": "HME foundation bolt detail" }, { "t": "BPCL frame", "f": "HME/BPCL FRAME.pdf", "d": "HME frame drawing" }, { "t": "BPCL frame (compressed copy)", "f": "HME/BPCL FRAME (1)_compressed.pdf", "d": "HME frame alternate version" }, { "t": "Foundation bolt 17M & 22M (inl & coa)", "f": "HME/FOUNDATION BOLT 17M & 22M (INL & COA)_compressed.pdf", "d": "Foundation bolts for 17M and 22M inland and coastal" }, { "t": "HME drawings", "f": "HME/HME Drawings.pdf", "d": "HME drawings consolidated set" }] }] }, { "t": "RVI and signage", "k": [{ "t": "Air facility", "k": [{ "t": "Airboy canopy 1", "f": "NRVI/Set1/AIRBOY CANOPY 1-Model.pdf" }, { "t": "Airboy canopy 2", "f": "NRVI/Set1/AIRBOY CANOPY 2-Model.pdf" }, { "t": "Airboy canopy 3", "f": "NRVI/Set1/AIRBOY CANOPY 3-Model.pdf" }, { "t": "Airboy canopy 5", "f": "NRVI/Set1/AIRBOY CANOPY 5-Model.pdf" }, { "t": "Airboy canopy 6", "f": "NRVI/Set1/AIRBOY CANOPY 6-Model.pdf" }, { "t": "Airboy canopy 7", "f": "NRVI/Set1/AIRBOY CANOPY 7-Model.pdf" }, { "t": "Airboy canopy 8", "f": "NRVI/Set1/AIRBOY CANOPY 8-Model.pdf" }, { "t": "Airboy canopy photo", "f": "NRVI/Set1/AIRBOY CANOPY PHOTO.pdf" }, { "t": "Airgauge housing", "f": "NRVI/Set1/AIRGAUGE HOUSING.pdf" }] }, { "t": "Arches", "k": [{ "t": "Arches 4", "f": "NRVI/Set1/ARCHES 4-Model -1.pdf" }, { "t": "Arches 5", "f": "NRVI/Set1/ARCHES 5-Model -1.pdf" }, { "t": "Arches structure 3", "f": "NRVI/Set1/ARCHES STRUCTURE 3-Model -1.pdf" }] }, { "t": "Banner stand", "k": [{ "t": "Banner floor mounted", "f": "NRVI/Set1/BANNER FLOOR MOUNTED.pdf" }, { "t": "Banner stand pole mounted 1", "f": "NRVI/Set4/BANNER STAND POLE MOUNTED 1-Model -8.pdf" }, { "t": "Bannerstand polemtn", "f": "NRVI/Set4/BANNERSTAND POLEMTN.pdf" }] }, { "t": "Building fascia and lettering", "k": [{ "t": "BPCL lettering bharatpetroleum letter-facia", "f": "NRVI/Set4/BPCL LETTERING Bharatpetroleum Letter-FACIA.pdf" }, { "t": "Building fascia bp.rv.sf.A01", "f": "NRVI/Set1/BUILDING FASCIA BP.RV.SF.A01-Model.pdf" }, { "t": "Dealername A01", "f": "NRVI/Set4/DEALERNAME A01-Model.pdf" }] }, { "t": "Canopy fascia", "k": [{ "t": "Complete set", "f": "Merged/Canopy Fascia - Complete Set.pdf", "d": "20 sheets \u2014 fascia profiles, corners, LED lighting, thermoform, BPCL lettering, flashing details" }, { "t": "Additional blue wave lighting", "f": "NRVI/Set1/Additional Blue wave lighting.pdf" }, { "t": "Canopy facia 12 corner 12", "f": "NRVI/Set1/CANOPY FACIA 12 CORNER 12-Model.pdf" }, { "t": "Canopy facia 19 flashing 19", "f": "NRVI/Set1/CANOPY FACIA 19 FLASHING 19-Model.pdf" }, { "t": "Canopy fascia 1", "f": "NRVI/Set1/CANOPY FASCIA 1-Model -2.pdf" }, { "t": "Canopy fascia 2 model -2", "f": "NRVI/Set1/CANOPY FASCIA 2 model -2.pdf" }, { "t": "Canopy fascia 3", "f": "NRVI/Set1/CANOPY FASCIA 3-Model -2.pdf" }, { "t": "Canopy fascia 4", "f": "NRVI/Set1/CANOPY FASCIA 4-Model -2.pdf" }, { "t": "Canopy fascia 5", "f": "NRVI/Set1/CANOPY FASCIA 5-Model -2.pdf" }, { "t": "Canopy fascia 6", "f": "NRVI/Set1/CANOPY FASCIA 6-Model -2.pdf" }, { "t": "Canopy fascia 7", "f": "NRVI/Set1/CANOPY FASCIA 7-Model -2.pdf" }, { "t": "Canopy fascia 10", "f": "NRVI/Set1/CANOPY FASCIA 10-Model.pdf" }, { "t": "Canopy fascia 11", "f": "NRVI/Set1/CANOPY FASCIA 11-Model.pdf" }, { "t": "Canopy fascia 13 corner 13", "f": "NRVI/Set1/CANOPY FASCIA 13 CORNER 13-Model.pdf" }, { "t": "Canopy fascia 14 LED lighting bp.RVI.cf-P14", "f": "NRVI/Set1/CANOPY FASCIA 14 LED LIGHTING BP.RVI.CF-P14-Model.pdf" }, { "t": "Canopy fascia 15", "f": "NRVI/Set1/CANOPY FASCIA 15-Model.pdf" }, { "t": "Canopy fascia 16", "f": "NRVI/Set1/CANOPY FASCIA 16-Model.pdf" }, { "t": "Canopy fascia 17", "f": "NRVI/Set1/CANOPY FASCIA 17-Model.pdf" }, { "t": "Canopy fascia 18 BPCL lettering 18", "f": "NRVI/Set1/CANOPY FASCIA 18 BPCL LETTERING 18-Model.pdf" }, { "t": "Canopy fascia LED", "f": "NRVI/Set3/CANOPY FASCIA LED.pdf" }, { "t": "Canopy fascia thermoform BPCL", "f": "NRVI/Set3/CANOPY FASCIA thermoform bpcl (1).pdf" }, { "t": "Canopy fascia thermoform BPCL", "f": "NRVI/Set3/CANOPY FASCIA thermoform bpcl (2).pdf" }] }, { "t": "Cladding", "k": [{ "t": "Complete set", "f": "Merged/Cladding - Complete Set.pdf", "d": "13 sheets \u2014 cladding types 1\u201311, GI channel, curved, 5m, below 5m, vinyl finishes" }, { "t": "Cladding 1", "f": "NRVI/Set2/CLADDING 1-Model -4.pdf" }, { "t": "Cladding 2", "f": "NRVI/Set2/CLADDING 2-Model -4.pdf" }, { "t": "Cladding 2A", "f": "NRVI/Set2/CLADDING 2A-Model -4.pdf" }, { "t": "Cladding 6", "f": "NRVI/Set2/CLADDING 6-Model -4.pdf" }, { "t": "Cladding 9", "f": "NRVI/Set2/CLADDING 9-Model -4.pdf" }, { "t": "Cladding 10", "f": "NRVI/Set2/CLADDING 10-Model -4.pdf" }, { "t": "Cladding 11", "f": "NRVI/Set2/CLADDING 11-Model -4.pdf" }, { "t": "Cladding curved 8", "f": "NRVI/Set2/CLADDING CURVED 8-Model -4.pdf" }, { "t": "Cladding GI channel 7", "f": "NRVI/Set2/CLADDING GI CHANNEL 7-Model -4.pdf" }, { "t": "Cladding vinyl", "f": "NRVI/Set3/CLADDING vinyl (1).pdf" }, { "t": "Cladding vinyl", "f": "NRVI/Set3/CLADDING vinyl (2).pdf" }, { "t": "Cladding-5M", "f": "NRVI/Set2/CLADDING-5m.pdf" }, { "t": "Cladding-below-5M", "f": "NRVI/Set2/CLADDING-BELOW-5m.pdf" }] }, { "t": "Digital stock board", "k": [{ "t": "Digital stock board artwork BPCL wifi automation LPDB", "f": "NRVI/Set4/DIGITAL STOCK BOARD Artwork BPCL Wifi Automation LPDB.pdf" }, { "t": "Digital stock board specs", "f": "NRVI/Set4/DIGITAL STOCK BOARD SPECS.pdf" }] }, { "t": "Emblem", "k": [{ "t": "Complete set", "f": "Merged/Emblem LDU and Accessories - Complete Set.pdf", "d": "20 sheets \u2014 wall emblem (7 sheets), LDU lit & non-lit, QOC, airboy, airgauge, arches, banners, building fascia, island counter, pedestal guard" }, { "t": "Emblem wall mounted 1of7", "f": "NRVI/Set3/EMBLEM WALL MOUNTED 1of7.pdf" }, { "t": "Emblem wall mounted 2of7", "f": "NRVI/Set3/EMBLEM WALL MOUNTED 2of7.pdf" }, { "t": "Emblem wall mounted 3of7", "f": "NRVI/Set3/EMBLEM WALL MOUNTED 3of7.pdf" }, { "t": "Emblem wall mounted 4of7", "f": "NRVI/Set3/EMBLEM WALL MOUNTED 4of7.pdf" }, { "t": "Emblem wall mounted 5of7", "f": "NRVI/Set3/EMBLEM WALL MOUNTED 5of7.pdf" }, { "t": "Emblem wall mounted 6of7", "f": "NRVI/Set3/EMBLEM WALL MOUNTED 6of7.pdf" }, { "t": "Emblem wall mounted 7of7", "f": "NRVI/Set3/EMBLEM WALL MOUNTED 7of7.pdf" }] }, { "t": "Facility", "k": [{ "t": "Complete set", "f": "Merged/Facility - Complete Set.pdf", "d": "19 sheets \u2014 assembly, foundation, structure, side panels, door, FRP cover, base plate, exploded view" }, { "t": "Facility", "f": "NRVI/Set1/FACILITY (2)-Model.pdf" }, { "t": "Facility", "f": "NRVI/Set1/FACILITY (3)-Model.pdf" }, { "t": "Facility 1)", "f": "NRVI/Set2/FACILITY_1)-Model.pdf" }, { "t": "Facility 2", "f": "NRVI/Set2/FACILITY 2-Model.pdf" }, { "t": "Facility 3", "f": "NRVI/Set2/FACILITY 3-Model.pdf" }, { "t": "Facility 8", "f": "NRVI/Set2/FACILITY 8-Model.pdf" }, { "t": "Facility 9", "f": "NRVI/Set2/FACILITY 9-Model.pdf" }, { "t": "Facility 11", "f": "NRVI/Set2/FACILITY 11-Model.pdf" }, { "t": "Facility 12", "f": "NRVI/Set2/FACILITY 12-Model.pdf" }, { "t": "Facility 14", "f": "NRVI/Set2/FACILITY 14-Model.pdf" }, { "t": "Facility base plate 16", "f": "NRVI/Set2/FACILITY BASE PLATE 16-Model.pdf" }, { "t": "Facility door 13", "f": "NRVI/Set2/FACILITY DOOR 13-Model.pdf" }, { "t": "Facility foundation 4", "f": "NRVI/Set2/FACILITY FOUNDATION 4-Model.pdf" }, { "t": "Facility FRP cover 15", "f": "NRVI/Set2/FACILITY FRP COVER 15-Model.pdf" }, { "t": "Facility side panel 6", "f": "NRVI/Set2/FACILITY SIDE PANEL 6-Model.pdf" }, { "t": "Facility side panel 7", "f": "NRVI/Set2/FACILITY SIDE PANEL 7-Model.pdf" }, { "t": "Facility structure 5", "f": "NRVI/Set2/FACILITY STRUCTURE 5-Model.pdf" }, { "t": "Facility top sheet 10", "f": "NRVI/Set2/FACILITY TOP SHEET 10-Model.pdf" }, { "t": "Facility-exploded", "f": "NRVI/Set1/FACILITY-EXPLODED (1)-Model.pdf" }] }, { "t": "Island units", "k": [{ "t": "Island-counter-unit", "f": "NRVI/Set4/ISLAND-COUNTER-UNIT.PDF" }, { "t": "Pedestal-guard(rev.a)", "f": "NRVI/Set4/PEDESTAL-GUARD(REV.A)-Model.pdf" }] }, { "t": "LDU", "k": [{ "t": "LDU final lit drawing", "f": "NRVI/LDU/LDU_Final  Lit  Drawing.pdf" }, { "t": "LDU final non lit", "f": "NRVI/LDU/LDU_Final Non Lit  (1).pdf" }, { "t": "LDU tech specs LDU", "f": "NRVI/LDU/LDU_TECH SPECS LDU.DOCX", "x": "DOCX" }] }, { "t": "Monolith", "k": [{ "t": "Monolith 1", "f": "NRVI/Set3/MONOLITH 1-Model -12.pdf" }, { "t": "Monolith 2", "f": "NRVI/Set3/MONOLITH 2-Model -14.pdf" }, { "t": "Monolith 3", "f": "NRVI/Set3/MONOLITH 3-Model -12.pdf" }, { "t": "Monolith 13", "f": "NRVI/Set3/MONOLITH 13-Model -13.pdf" }, { "t": "Monolith 13", "f": "NRVI/Set3/MONOLITH 13-Model -14.pdf" }, { "t": "Monolith 15", "f": "NRVI/Set3/MONOLITH 15-Model -12.pdf" }, { "t": "Monolith 16", "f": "NRVI/Set3/MONOLITH 16-Model -12.pdf" }, { "t": "Monolith 21", "f": "NRVI/Set3/MONOLITH 21-Model -12.pdf" }, { "t": "Monolith 22", "f": "NRVI/Set3/MONOLITH 22-Model -12.pdf" }, { "t": "Monolith 24", "f": "NRVI/Set3/MONOLITH 24-Model -13.pdf" }, { "t": "Monolith 24", "f": "NRVI/Set3/MONOLITH 24-Model -14.pdf" }, { "t": "Monolith 25", "f": "NRVI/Set3/MONOLITH 25-Model -14.pdf" }, { "t": "Monolith highway", "f": "NRVI/Set3/MONOLITH HIGHWAY.pdf" }, { "t": "Monolith highway-PFS-panel", "f": "NRVI/Set3/MONOLITH HIGHWAY-PFS-PANEL.pdf" }, { "t": "Monolith RDU-PDU letterrings final 5 2018", "f": "NRVI/Set3/MONOLITH RDU-PDU letterrings final 5 2018.pdf" }, { "t": "Monolith therfmoform-PFS-panel", "f": "NRVI/Set3/MONOLITH therfmoform-PFS-PANEL.pdf" }, { "t": "Monolith urban 2MODEL -13", "f": "NRVI/Set3/MONOLITH URBAN 2Model -13.pdf" }, { "t": "Monolith urban-monolith", "f": "NRVI/Set3/MONOLITH URBAN-MONOLITH.pdf" }, { "t": "Monolith urban-PFS-panel", "f": "NRVI/Set3/MONOLITH URBAN-PFS-PANEL.pdf" }] }, { "t": "MPD display", "k": [{ "t": "Complete set", "f": "Merged/MPD Signage and Display - Complete Set.pdf", "d": "20 sheets \u2014 MPD hollow/edge-lit/backlit, digital price board, poster unit, in/out signs, dealer name, BPCL lettering" }, { "t": "MPD hollow backlit retrofit RVI electric connections R1", "f": "NRVI/Set4/MPD HOLLOW BACKLIT_RETROFIT RVI Electric Connections_R1.PDF" }, { "t": "MPD hollow edgelit display (rev-a)", "f": "NRVI/Set4/MPD HOLLOW EDGELIT DISPLAY (REV-A)-Model.pdf" }, { "t": "MPD hollow space bp.RVI.MPD-A01", "f": "NRVI/Set4/MPD HOLLOW SPACE BP.RVI.MPD-A01-Model.pdf" }, { "t": "MPD hollow space elelct connection detail", "f": "NRVI/Set4/MPD HOLLOW SPACE _ELELCT CONNECTION DETAIL.pdf" }] }, { "t": "Poster unit", "k": [{ "t": "Poster unit 1", "f": "NRVI/Set4/POSTER UNIT 1-Model.pdf" }, { "t": "Poster unit 2", "f": "NRVI/Set4/POSTER UNIT 2-Model -8.pdf" }, { "t": "Poster unit 2", "f": "NRVI/Set4/POSTER UNIT 2-Model.pdf" }, { "t": "Poster unit 3", "f": "NRVI/Set4/POSTER UNIT 3-Model.pdf" }, { "t": "Poster unit 4", "f": "NRVI/Set4/POSTER UNIT 4-Model.pdf" }] }, { "t": "QOC", "k": [{ "t": "QOC", "f": "NRVI/QOC/QOC.pptx", "x": "PPTX" }, { "t": "QOC drawing", "f": "NRVI/QOC/QOC drawing.pdf" }, { "t": "QOC logo specifications", "f": "NRVI/QOC/QOC Logo Specifications.pdf" }] }, { "t": "QOC EV and porta cabin", "k": [{ "t": "Charging-station-canopy", "f": "NRVI/QOC EV PORTA/CHARGING-STATION-CANOPY.pdf" }, { "t": "EV specs 1", "f": "NRVI/QOC EV PORTA/EV SPECS 1.pdf" }, { "t": "EV specs 2", "f": "NRVI/QOC EV PORTA/ev specs 2.pdf" }, { "t": "Porta cabin specs", "f": "NRVI/QOC EV PORTA/PORTA CABIN SPECS.pdf" }, { "t": "QOC2", "f": "NRVI/QOC EV PORTA/qoc2.pdf" }, { "t": "QOC 1", "f": "NRVI/QOC EV PORTA/qoc 1.pdf" }] }, { "t": "Signs", "k": [{ "t": "In and out sign", "f": "NRVI/Set4/IN AND OUT SIGN.pdf" }, { "t": "No sign 1", "f": "NRVI/Set4/NO SIGN 1-Model -6.pdf" }, { "t": "No sign 2", "f": "NRVI/Set4/NO SIGN 2-Model -6.pdf" }] }, { "t": "Spreader", "k": [{ "t": "Complete set", "f": "Merged/Spreader - Complete Set.pdf", "d": "22 sheets \u2014 spreader assembly, frames, covers, display panel, extensions, lighting, ConJoin variants" }, { "t": "Spareader 8", "f": "NRVI/Set1/SPAREADER 8-Model -2.pdf" }, { "t": "Spareader display panel 8", "f": "NRVI/Set2/SPAREADER DISPLAY PANEL 8-Model -3.pdf" }, { "t": "Spreader 1", "f": "NRVI/Set2/SPREADER 1-Model -3.pdf" }, { "t": "Spreader 2", "f": "NRVI/Set2/SPREADER 2-Model -3.pdf" }, { "t": "Spreader 3", "f": "NRVI/Set2/SPREADER 3-Model -3.pdf" }, { "t": "Spreader 4", "f": "NRVI/Set1/SPREADER 4-Model.pdf" }, { "t": "Spreader 9", "f": "NRVI/Set1/SPREADER 9-Model.pdf" }, { "t": "Spreader bottom cover 7", "f": "NRVI/Set2/SPREADER BOTTOM COVER 7-Model -3.pdf" }, { "t": "Spreader extension 1", "f": "NRVI/Set3/SPREADER EXTENSION 1-Model -10.pdf" }, { "t": "Spreader extension 2", "f": "NRVI/Set3/SPREADER EXTENSION 2-Model -10.pdf" }, { "t": "Spreader extension 3", "f": "NRVI/Set3/SPREADER EXTENSION 3-Model -10.pdf" }, { "t": "Spreader extension 4", "f": "NRVI/Set3/SPREADER EXTENSION 4-Model -10.pdf" }, { "t": "Spreader extension 5", "f": "NRVI/Set3/SPREADER EXTENSION 5-Model -10.pdf" }, { "t": "Spreader extension 6", "f": "NRVI/Set3/SPREADER EXTENSION 6-Model -10.pdf" }, { "t": "Spreader extension-2", "f": "NRVI/Set3/SPREADER EXTENSION-2-Model.pdf" }, { "t": "Spreader frame 4", "f": "NRVI/Set2/SPREADER FRAME 4-Model -3.pdf" }, { "t": "Spreader frame 5", "f": "NRVI/Set2/SPREADER FRAME 5-Model -3.pdf" }, { "t": "Spreader light", "f": "NRVI/Set3/SPREADER LIGHT.pdf" }, { "t": "Spreader light1", "f": "NRVI/Set3/SPREADER LIGHT1.pdf" }, { "t": "Spreader top cover 6", "f": "NRVI/Set2/SPREADER TOP COVER 6-Model -3.pdf" }, { "t": "Spreader-2", "f": "NRVI/Set2/SPREADER-2-Model.pdf" }, { "t": "Spreader-3", "f": "NRVI/Set2/SPREADER-3-Model.pdf" }] }] }, { "t": "PME", "k": [{ "t": "4", "f": "PME/4-Model.pdf" }, { "t": "A05", "f": "PME/A05-Model.pdf" }, { "t": "A06", "f": "PME/A06-Model.pdf" }, { "t": "Emblem pole fonundation", "f": "PME/EMBLEM POLE FONUNDATION.pdf", "d": "Foundation \u2014 1100\xD7900\xD7700mm, 2\xD7ISMC 150 pillars, 4\xD725mm anchor bolts 500mm long, M200 RCC, wind 250 kg, SBC 4.07 t/m\xB2" }, { "t": "P07", "f": "PME/P07-Model.pdf" }, { "t": "P08", "f": "PME/P08-Model.pdf" }, { "t": "P09", "f": "PME/P09-Model.pdf" }, { "t": "P10", "f": "PME/P10-Model.pdf" }, { "t": "P11", "f": "PME/P11-Model.pdf" }, { "t": "P12", "f": "PME/P12-Model.pdf" }, { "t": "P13", "f": "PME/P13-Model.pdf" }, { "t": "Pm-A01", "f": "PME/PM-A01-Model.pdf" }, { "t": "Pm-A02", "f": "PME/PM-A02-Model.pdf" }, { "t": "Pm-A03", "f": "PME/PM-A03-Model.pdf" }, { "t": "PME-A01", "f": "NRVI/Set3/PME-A01-Model.pdf" }, { "t": "PME-A02", "f": "NRVI/Set3/PME-A02-Model.pdf" }, { "t": "PME-A03", "f": "NRVI/Set3/PME-A03-Model.pdf" }] }, { "t": "Approved makes", "k": [{ "t": "Annexure-D9 - approved make of materials", "f": "Approved Makes/Annexure-D9 - Approved Make of Materials.pdf" }] }];
   var ACT_LIB = { "8": "Civil works", "12": "Canopy", "13": "Sales building", "14": "Tanks", "15": "Tanks", "16": "RVI and signage", "22": "Civil works", "27": "Culverts", "28": "Civil works", "29": "Civil works", "34": "Civil works", "35": "Electrical and earthing", "37": "Electrical and earthing", "41": "High mast", "42": "RVI and signage", "43": "Canopy", "44": "RVI and signage" };
 
-  // ../../../../tmp/tmp.haxaZAdBVf/store.js
+  // src/store.js
   var firebaseConfig = window.NRO_FIREBASE_CONFIG || {};
   var DEMO = !firebaseConfig.apiKey;
   var DEL = { __del: true };
@@ -147,6 +147,8 @@
       listSites: async () => rows(await F2.getDocs(F2.collection(db, "sites"))),
       createSite: async (data) => (await F2.addDoc(F2.collection(db, "sites"), data)).id,
       patchSite: (id, patch) => F2.updateDoc(F2.doc(db, "sites", id), fix(patch)),
+      delSite: (id) => F2.deleteDoc(F2.doc(db, "sites", id)),
+      // the site document only; its records are removed first by the app
       subList: async (sid, name, n = 200) => rows(await F2.getDocs(F2.query(F2.collection(db, "sites", sid, name), F2.orderBy("ts", "desc"), F2.limit(n)))),
       subAdd: async (sid, name, doc) => (await F2.addDoc(F2.collection(db, "sites", sid, name), doc)).id,
       subPatch: (sid, name, id, patch) => F2.updateDoc(F2.doc(db, "sites", sid, name, id), fix(patch)),
@@ -154,6 +156,7 @@
       topList: async (name, n = 200) => rows(await F2.getDocs(F2.query(F2.collection(db, name), F2.orderBy("ts", "desc"), F2.limit(n)))),
       topAdd: async (name, doc) => (await F2.addDoc(F2.collection(db, name), doc)).id,
       topPatch: (name, id, patch) => F2.updateDoc(F2.doc(db, name, id), fix(patch)),
+      topDel: (name, id) => F2.deleteDoc(F2.doc(db, name, id)),
       async upload(path, blob) {
         const r = S.ref(st, path);
         await S.uploadBytes(r, blob, { contentType: blob.type });
@@ -264,6 +267,11 @@
         });
         save();
       },
+      async delSite(id) {
+        delete db.sites[id];
+        delete db.subs[id];
+        save();
+      },
       async subList(sid, name, n = 200) {
         return clone(byTs(sub2(sid, name)).slice(0, n));
       },
@@ -294,6 +302,10 @@
         apply(db.tops[name].find((x) => x.id === id), patch);
         save();
       },
+      async topDel(name, id) {
+        db.tops[name] = (db.tops[name] || []).filter((x) => x.id !== id);
+        save();
+      },
       async upload(path, blob) {
         if (blob.type.startsWith("image/")) return { path, url: await new Promise((r) => {
           const f = new FileReader();
@@ -312,7 +324,7 @@
   }
   var blankActs = () => Object.fromEntries(ACTS.map((a, k) => [k + 1, { s: "Y", p: 0 }]));
 
-  // ../../../../tmp/tmp.haxaZAdBVf/app.js
+  // src/app.js
   var $ = (id) => document.getElementById(id);
   var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var iso = (d) => {
@@ -346,7 +358,8 @@
   var visitsBusy = false;
   var sub = {};
   var R = { tab: "dash", siteId: null, sub: "acts", week: weekStart(today()), fEO: "", letter: null, q: "", fs: "", fc: "", sort: "name", af: "", dp: [], dq: "", reg: "mat", rsite: "" };
-  var L = { siteId: "", act: 0, type: "Delay", obs: "" };
+  var L = { siteId: "", act: 0, type: "Delay", obs: "", text: null, ed: false };
+  var LE = { id: null, text: "" };
   var isAdmin = () => me.role === "admin";
   var isEO = () => me.role === "eo" || me.role === "admin";
   var canMake = (s) => me.role === "admin" || me.role === "pmc";
@@ -525,6 +538,55 @@
       }));
     });
   }
+  function picker(label, { accept = "image/*", req = false } = {}) {
+    return `<div class="pick full" role="group" aria-label="${esc(label)}"><span class="pick-l">${esc(label)}</span>
+    <div class="pick-b"><button type="button" class="btn ghost" data-a="pickcam">${ic("camera")}Camera</button><button type="button" class="btn ghost" data-a="pickfile">${ic("folder")}Choose file</button></div>
+    <input class="pick-in" name="file" type="file" accept="${accept}" data-accept="${accept}" tabindex="-1" aria-label="${esc(label)}"${req ? " required" : ""}><div class="pick-cam"></div><div class="pick-out note">No file chosen</div></div>`;
+  }
+  var isPhone = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  var camStream = null;
+  function stopCam() {
+    if (camStream) camStream.getTracks().forEach((t) => t.stop());
+    camStream = null;
+    document.querySelectorAll(".pick-cam").forEach((x) => x.innerHTML = "");
+  }
+  function showPicked(box) {
+    const f = box.querySelector(".pick-in").files[0], out = box.querySelector(".pick-out");
+    out.textContent = f ? f.name : "No file chosen";
+    if (f && f.type.startsWith("image/")) {
+      const i = new Image(), u = URL.createObjectURL(f);
+      i.alt = "Selected photo";
+      i.onload = () => URL.revokeObjectURL(u);
+      i.onerror = () => {
+        URL.revokeObjectURL(u);
+        i.remove();
+      };
+      i.src = u;
+      out.prepend(i);
+    }
+  }
+  async function openWebcam(box) {
+    stopCam();
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return toast("The camera needs a secure (https) page. Use Choose file instead.", true);
+    let st;
+    try {
+      st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    } catch (e) {
+      return toast(e.name === "NotAllowedError" ? "Camera permission is blocked. Allow it in the browser's address bar, or use Choose file." : e.name === "NotFoundError" ? "No camera found on this computer. Use Choose file instead." : "The camera could not be started. Close other apps using it, or use Choose file.", true);
+    }
+    if (!box.isConnected || camStream) {
+      st.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    camStream = st;
+    const c = box.querySelector(".pick-cam");
+    c.innerHTML = `<video autoplay playsinline muted></video><div class="pick-b"><button type="button" class="btn" data-a="camsnap">${ic("camera")}Take photo</button><button type="button" class="btn ghost" data-a="camstop">Close camera</button></div>`;
+    c.querySelector("video").srcObject = st;
+    c.scrollIntoView({ block: "nearest" });
+  }
+  new MutationObserver(() => {
+    if (camStream && !document.querySelector(".pick-cam video")) stopCam();
+  }).observe($("ovl"), { childList: true });
   function getPos() {
     return new Promise((r) => {
       if (!navigator.geolocation) return r(null);
@@ -613,7 +675,6 @@
   }
   var firstOpen = (s) => ACTS.map((a, k) => k + 1).find((i) => "WY".includes(s.acts[i].s)) || 1;
   var PIN = '<svg class="pin" viewBox="0 0 48 60" aria-hidden="true"><path d="M24 2C12 2 4 11 4 22c0 14 20 34 20 34s20-20 20-34C44 11 36 2 24 2z" fill="#f5b400"/><circle cx="24" cy="22" r="14" fill="#fff"/><path d="M17 14h9v16h-9zm11 4 3 3v7a1.5 1.5 0 0 1-3 0zM19 16h5v5h-5z" fill="#0a3a8c" fill-rule="evenodd"/></svg>';
-  var CRANE = '<svg class="crane" viewBox="0 0 220 110" aria-hidden="true"><g fill="none" stroke="#0a3a8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M84 96V18m10 78V18M84 18h10M84 34l10-16M84 50l10-16M84 66l10-16M84 82l10-16M60 18h110M89 6l-29 12m29-12 81 12M150 18v22m-6 0h12M70 18v8"/><path d="M20 96V66h34v30M20 76h34M20 86h34M31 66v30M43 66v30" opacity=".75"/><path d="M110 96V60h30v36M110 72h30M110 84h30M125 60v36" opacity=".75"/></g><path d="M8 100c50-10 110 8 204-8" fill="none" stroke="#f5b400" stroke-width="4" stroke-linecap="round"/></svg>';
   function vAuth() {
     const fld = (name, type, ph, ic2, extra = "") => `<label class="fld"><svg viewBox="0 0 24 24" aria-hidden="true">${ic2}</svg><input name="${name}" type="${type}" placeholder="${ph}" aria-label="${ph}" required ${extra}>${type === "password" ? `<button type="button" class="eye" data-a="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></button>` : ""}</label>`;
     const U = '<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm-8 9c0-4 3.6-7 8-7s8 3 8 7z"/>', K = '<path d="M7 10V8a5 5 0 0 1 10 0v2h2v11H5V10zm2 0h6V8a3 3 0 0 0-6 0zm3 4a1.6 1.6 0 0 0-1 2.9V19h2v-2.1A1.6 1.6 0 0 0 12 14z" fill-rule="evenodd"/>';
@@ -621,7 +682,7 @@
     <div class="hbrand"><div class="hname"><b>NRO</b> Tracker</div>${PIN}</div>
     <div class="tbe"><span>Track</span><span class="g">Build</span><span>Energise</span></div>
     </div>
-    <form class="dlg card" data-f="login"><div class="pad"><img class="auth-logo" src="icon-512.png?v=3.0.4" alt="प्रगति NRO Tracker">
+    <form class="dlg card" data-f="login"><div class="pad"><img class="auth-logo" src="icon-512.png?v=3.0.4" alt="\u092A\u094D\u0930\u0917\u0924\u093F NRO Tracker">
     <p class="note center">${TERRITORY} \xB7 PMC site records</p>
     ${DEMO ? `<p class="note center">Demo mode: Firebase is not configured yet. There are no sites; anything you add is kept only in this browser. Enter as:</p>
       <div class="row center">${[["admin", "Admin"], ["eo2", "EO"], ["pmc1", "PMC"], ["tm", "TM"]].map((u) => `<button type="button" class="btn ghost" data-a="demo" data-v="${u[0]}">${u[1]}</button>`).join("")}</div>
@@ -758,7 +819,7 @@
     }).join("")}</ul></section>`;
     if (R.sub === "log") body = `<section class="panel"><div class="ptitle"><h2>Update log</h2><span class="note">Newest first</span></div>${(d.updates || []).length ? `<div class="tw"><table class="rt"><thead><tr><th>Activity</th><th>Date</th><th>Entry</th><th>Note</th><th>By</th><th>Photo</th><th>EO review</th></tr></thead><tbody>${d.updates.map((u) => `<tr><td>${u.act ? u.act + ". " + esc(actName(u.act)) : "All activities"}</td><td>${fmt(u.date)}</td><td>${esc(u.to || "Photo only")}</td><td>${esc(u.note || "")}</td><td>${esc(u.name)}</td><td>${u.photo ? `<a href="${esc(u.photo.url)}" target="_blank" rel="noopener">View</a>` : u.photoDeleted ? `<span class="note">Deleted by ${esc(u.photoDeleted.by)}</span>` : ""}</td><td>${u.chk ? chip("ok", "Reviewed by " + u.chk.by) : isEO() ? `<button class="btn ghost sm" data-a="review" data-v="${u.id}">Mark reviewed</button>` : chip("", "Not reviewed")}</td></tr>`).join("")}</tbody></table></div>` : empty("inbox", "No entries yet", "Every progress update by the PMC is listed here.")}</section>`;
     return head(`<button class="crumb-b d-only" data-a="back">${ic("back")}Projects</button>`, "") + `
-    <section class="hero st-${done ? "ok" : h[0] || "none"}"><div class="hero-main">${ring(o)}<div class="hero-t"><h2>${esc(s.name)}</h2><span>${esc(s.place)}${s.district ? ", " + esc(s.district) : ""}</span><div class="pc-tags"><span class="tag">${s.cat}</span>${done ? chip("ok", "Commissioned") : chip(h[0], h[1])}</div></div><div class="hero-btns"><button class="btn ghost sm" data-a="recmenu" title="Site record book">${ic("book")}<span>Record book</span></button>${canEdit() ? `<button class="btn ghost sm" data-a="siteform" data-v="${s.id}">${ic("edit")}<span>Edit</span></button>` : ""}</div></div>
+    <section class="hero st-${done ? "ok" : h[0] || "none"}"><div class="hero-main">${ring(o)}<div class="hero-t"><h2>${esc(s.name)}</h2><span>${esc(s.place)}${s.district ? ", " + esc(s.district) : ""}</span><div class="pc-tags"><span class="tag">${s.cat}</span>${done ? chip("ok", "Commissioned") : chip(h[0], h[1])}</div></div><div class="hero-btns"><button class="btn ghost sm" data-a="recmenu" title="Site record book">${ic("book")}<span>Record book</span></button>${canEdit() ? `<button class="btn ghost sm" data-a="siteform" data-v="${s.id}">${ic("edit")}<span>Edit</span></button>` : ""}${isAdmin() ? `<button class="btn ghost sm danger" data-a="delsiteform" data-v="${s.id}" title="Delete project" aria-label="Delete project">${ic("trash")}<span>Delete</span></button>` : ""}</div></div>
     <div class="hero-stats"><div><span>Contractor scope</span><b>${byOwner(s, "C")}%</b><div class="meter"><i style="width:${byOwner(s, "C")}%"></i></div></div><div><span>Dealer scope</span><b>${byOwner(s, "D")}%</b><div class="meter"><i style="width:${byOwner(s, "D")}%"></i></div></div>${done && s.commDate ? `<div><span>Work started</span><b>${fmtY(s.startDate) || "Not recorded"}</b></div><div><span>Commissioned on</span><b>${fmtY(s.commDate)}</b></div>` : `<div><span>Project day</span><b>${dayNo(s)} <small>of ${s.targetDays || TARGET_DAYS}</small></b></div><div><span>Target completion</span><b>${fmtY(target) || "Not set"}</b></div>`}</div>
     <details class="hero-more"><summary>Site details${ic("down")}</summary><div class="facts"><div><span>EO</span>${esc(s.eoName || "Not mapped")}</div><div><span>SO</span>${esc(s.soName || "Not mapped")}</div><div><span>PMC</span>${esc(s.pmcName || "Not assigned")}</div><div><span>Sales group</span>${esc(s.sg || "Not mapped")}</div><div><span>Dealer</span>${esc(s.dealer || "Not entered")}</div><div><span>Contractor</span>${esc(s.contractor || "Not entered")}</div><div><span>WBSE</span>${esc(s.wbse || "Not entered")}</div><div><span>Work started</span>${fmtY(s.startDate) || "Not entered"}</div><div><span>CC code</span>${esc(s.cc || "Not entered")}</div><div><span>Sales area</span>${esc(s.salesArea || "Not entered")}</div><div><span>Format</span>${esc(s.format || "Not entered")}</div>${s.commDate ? `<div><span>Commissioned on</span>${fmtY(s.commDate)}</div>` : ""}</div></details></section>
     <section class="stepper" aria-label="Project phases">${PHASES.map((ph, pi) => {
@@ -874,6 +935,7 @@
       return chip(x ? "ok" : "bad", n.replace(" layout", "") + (x ? " R" + x.rev : " missing"));
     }).join("")}</div></div>${ic("right")}</li>`).join("")}</ul>` : empty("sites", "No projects", "Each project has slots for RO, electrical, earthing, product line, driveway and canopy layouts.")}</section>`;
   }
+  var OBS_PH = "(enter the observation)";
   function letterBody() {
     const s = site(L.siteId);
     if (!s) return "";
@@ -894,7 +956,7 @@ This refers to the NRO work in progress at ${s.name}, ${s.place}.
 
 During the PMC site visit, the activity "${actName(i)}" was found to deviate from the approved drawing.
 
-Observation: ${L.obs || "(enter the observation)"}
+Observation: ${L.obs || OBS_PH}
 
 You are requested to rectify the work as per the approved drawing within 7 days and inform the PMC for re-inspection. Work executed in deviation will not be accepted.`;
     return { to: ow === "D" ? "Dealer" : OWN[ow], text: `To,
@@ -911,20 +973,45 @@ ${l.body}
 ${l.signName || ""}
 ${l.signRole || "Engineering Officer"}
 ${TERRITORY}`;
+  var canEditLetter = (l) => isEO() && l.status !== "Issued";
+  var taText = (t) => "\n" + esc(t);
+  var ltText = () => L.text ?? letterBody().text;
+  function ltPreview() {
+    const edited = L.text !== null, can = me.role !== "tm";
+    return `<section class="panel"><div class="ptitle"><h2>Preview${edited ? ` ${chip("warn", "Edited")}` : ""}</h2>${can ? `<div class="row">${edited ? `<button class="btn ghost sm" data-a="ltreset">Standard text</button>` : ""}${L.ed ? `<button class="btn sm" data-a="ltdone">Done</button>` : `<button class="btn ghost sm" data-a="ltpen">${ic("edit")}Edit</button>`}</div>` : ""}</div>${L.ed && can ? `<div class="pad"><textarea class="letter-ed" data-i="ltext" aria-label="Letter text">${taText(ltText())}</textarea></div>` : `<div class="letter flat">${esc(ltText())}</div>`}</section>`;
+  }
+  function ltChange(apply) {
+    const go2 = () => {
+      apply();
+      L.text = null;
+      L.ed = false;
+    };
+    if (L.text === null) {
+      go2();
+      render();
+      return;
+    }
+    render();
+    confirmDlg("Replace your edited text?", "This change writes a new standard letter. The changes you made in the preview will be lost.", "Replace text", async () => go2());
+  }
   function vLetters() {
     if (R.letter) {
       const l = letters.find((x) => x.id === R.letter);
-      if (l) return head(`<button class="crumb-b d-only" data-a="letterback">${ic("back")}Letters</button>`, `<button class="btn" data-a="print">Print or save as PDF</button>`) + `<div class="letter print">${esc(letterFull(l))}</div>`;
+      if (l) {
+        const back = `<button class="crumb-b d-only" data-a="letterback">${ic("back")}Letters</button>`;
+        if (LE.id === l.id && canEditLetter(l)) return head(back, "") + `<section class="panel lt-edit"><div class="ptitle"><h2>Edit draft</h2><div class="row"><button class="btn ghost sm" data-a="ltcancel">Cancel</button><button class="btn sm" data-a="ltsave">Save changes</button></div></div><div class="pad"><textarea class="letter-ed" data-i="ledit" aria-label="Letter text">${taText(LE.text)}</textarea><p class="hint">The reference number, date and signature are added by the app when the letter is issued.</p></div></section>`;
+        return head(back, `${canEditLetter(l) ? `<button class="btn ghost" data-a="ltedit" data-v="${l.id}">${ic("edit")}Edit</button>` : ""}<button class="btn" data-a="print"><span>Print<span class="d-only"> or save as PDF</span></span></button>`) + `<div class="letter print">${esc(letterFull(l))}</div>`;
+      }
     }
-    const s = site(L.siteId), vis = letters.filter((l) => site(l.siteId)), lb = letterBody();
+    const s = site(L.siteId), vis = letters.filter((l) => l.status === "Issued" || site(l.siteId)), lb = letterBody();
     const form = !s ? empty("sites", "No projects available", "Letters are drafted against a project activity.") : `<div class="form">
       <label>Site<select data-c="ltsite">${sites.map((x) => opt(x.id, x.name, L.siteId)).join("")}</select></label>
       <label>Type<select data-c="lttype">${opt("Delay", "Delay", L.type)}${opt("Deviation", "Deviation from standard", L.type)}</select></label>
       <label class="full">Activity<select data-c="ltact">${ACTS.map((a, k) => "CN".includes(s.acts[k + 1].s) ? "" : opt(k + 1, `${k + 1}. ${a[0]} (${OWN[owner(s, k + 1)]})${stalledDays(s, k + 1) ? " - stalled" : ""}`, L.act)).join("")}</select></label>
-      ${L.type === "Deviation" ? `<label class="full">Observation<textarea data-c="ltobs" rows="3" placeholder="What was found against the drawing">${esc(L.obs)}</textarea></label>` : ""}</div>
+      ${L.type === "Deviation" ? `<label class="full">Observation<textarea data-i="ltobs" rows="3" placeholder="What was found against the drawing">${esc(L.obs)}</textarea></label>` : ""}</div>
       <div class="row">${me.role !== "tm" ? `<button class="btn ghost" data-a="saveletter" data-v="Draft">Save as draft</button>` : ""}${isEO() ? `<button class="btn" data-a="saveletter" data-v="Issued">Issue letter</button>` : ""}</div>
       <p class="hint">${isEO() ? "Issuing gives the letter a reference number and your name." : "The PMC can save a draft. The EO issues it."}</p>`;
-    return `<div class="grid two"><section class="panel"><div class="ptitle"><h2>New letter</h2></div><div class="pad">${form}</div></section>${lb ? `<section class="panel"><div class="ptitle"><h2>Preview</h2></div><div class="letter flat">${esc(lb.text)}</div></section>` : ""}</div>
+    return `<div class="grid two"><section class="panel"><div class="ptitle"><h2>New letter</h2></div><div class="pad">${form}</div></section>${lb ? `<div id="ltprev">${ltPreview()}</div>` : ""}</div>
   <section class="panel"><div class="ptitle"><h2>Letter log</h2><span class="note">${vis.length} letters</span></div>${vis.length ? `<div class="tw"><table class="rt"><thead><tr><th>Subject</th><th>Ref</th><th>Date</th><th>Site</th><th>To</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${vis.map((l) => `<tr><td>${esc(actName(l.act))}</td><td>${esc(l.ref || "Not issued")}</td><td>${fmtY(l.issued || l.date)}</td><td>${esc(l.siteName)}</td><td>${esc(l.to)}</td><td>${esc(l.type)}</td><td>${l.status === "Issued" ? chip("ok", "Issued") : chip("warn", "Draft by " + l.by)}</td><td><div class="row"><button class="btn ghost sm" data-a="viewletter" data-v="${l.id}">View</button>${l.status !== "Issued" && isEO() ? `<button class="btn sm" data-a="issueletter" data-v="${l.id}">Issue</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>` : empty("letters", "No letters yet", "Delay and deviation letters to dealers and contractors are logged here.")}</section>`;
   }
   function vUsers() {
@@ -1005,7 +1092,7 @@ ${TERRITORY}`;
     <label>Percent done (when in progress)<input name="p" type="number" min="1" max="99" value="${x.s === "W" ? x.p : ""}"></label></div>
     <label>Pending item or remark<input name="note" value="${esc(x.note)}" placeholder="e.g. chamber cover pending"></label>
     ${ACT_LIB[i] ? `<button type="button" class="btn ghost sm lib-link" data-a="libgo" data-v="${esc(ACT_LIB[i])}">${ic("folder")}Standard drawings: ${esc(ACT_LIB[i])}</button>` : ""}
-    <label>Photo (optional)<input name="file" type="file" accept="image/*" capture="environment"></label>
+    ${picker("Photo (optional)")}
     <p class="note">${UPDATE_DAY_NEEDS_PHOTO ? `A photo is optional, but only entries with a photo count towards the ${UPDATE_DAYS_PER_WEEK}-day rule.` : `A photo is optional. Any saved update counts towards the ${UPDATE_DAYS_PER_WEEK}-day rule.`}</p>`, "act", "Save update");
   }
   function scopeForm(i) {
@@ -1137,7 +1224,7 @@ ${TERRITORY}`;
     }),
     photoform: () => {
       const s = site(R.siteId);
-      dlg("Add photo", `<label>Activity<select name="i">${ACTS.map((a, k) => opt(k + 1, `${k + 1}. ${a[0]}`, firstOpen(s))).join("")}</select></label><label>Photo<input name="file" type="file" accept="image/*" capture="environment" required></label><label>Note<input name="note"></label>`, "photo", "Upload");
+      dlg("Add photo", `<label>Activity<select name="i">${ACTS.map((a, k) => opt(k + 1, `${k + 1}. ${a[0]}`, firstOpen(s))).join("")}</select></label>${picker("Photo", { req: true })}<label>Note<input name="note"></label>`, "photo", "Upload");
     },
     measform: () => dlg("Add measurement", `<label>BOQ item<input name="item" required></label><div class="form"><label>Unit<select name="unit">${["m3", "m2", "m", "nos", "kg"].map((u) => opt(u, u, "m3")).join("")}</select></label><label>Nos<input name="n" type="number" step="any" value="1" required></label><label>L<input name="l" type="number" step="any" value="1" required></label><label>B<input name="b" type="number" step="any" value="1" required></label><label>D<input name="d" type="number" step="any" value="1" required></label><label>BOQ qty<input name="boq" type="number" step="any"></label></div><p class="note">Leave a dimension as 1 when it does not apply.</p>`, "meas", "Add"),
     delmeas: (v) => run(async () => {
@@ -1179,12 +1266,16 @@ ${TERRITORY}`;
     }),
     saveletter: (v) => run(async () => {
       const s = site(L.siteId), lb = letterBody(), i = L.act || firstOpen(s);
-      if (L.type === "Deviation" && !L.obs.trim()) throw new Error("Enter the observation for a deviation letter");
-      const l = { ts: (/* @__PURE__ */ new Date()).toISOString(), date: today(), siteId: s.id, siteName: s.name, act: i, type: L.type, to: lb.to, body: lb.text, by: me.name, status: "Draft" };
+      const text = ltText().trim();
+      if (!text) throw new Error("The letter is empty");
+      if (L.type === "Deviation" && (text.includes(OBS_PH) || L.text === null && !L.obs.trim())) throw new Error("Enter the observation for a deviation letter");
+      const l = { ts: (/* @__PURE__ */ new Date()).toISOString(), date: today(), siteId: s.id, siteName: s.name, act: i, type: L.type, to: lb.to, body: text, by: me.name, status: "Draft" };
       const id = await store.topAdd("letters", l);
       letters = await store.topList("letters");
-      if (v === "Issued") await issue(id);
       L.obs = "";
+      L.text = null;
+      L.ed = false;
+      if (v === "Issued") await issue(id);
       toast(v === "Issued" ? "Letter issued" : "Draft saved");
     }),
     issueletter: (v) => run(async () => {
@@ -1216,23 +1307,16 @@ ${TERRITORY}`;
       users = await store.listUsers();
       toast("Role updated");
     }),
-    ltsite: (v) => {
+    ltsite: (v) => ltChange(() => {
       L.siteId = v;
       L.act = firstOpen(site(v));
-      render();
-    },
-    lttype: (v) => {
+    }),
+    lttype: (v) => ltChange(() => {
       L.type = v;
-      render();
-    },
-    ltact: (v) => {
+    }),
+    ltact: (v) => ltChange(() => {
       L.act = +v;
-      render();
-    },
-    ltobs: (v) => {
-      L.obs = v;
-      render();
-    }
+    })
   };
   var F = {
     login: (f) => run(() => store.login(f.uid, f.pw)),
@@ -1487,6 +1571,144 @@ ${TERRITORY}`;
     await refresh();
     toast("Saved");
   });
+  Object.assign(H, {
+    pickcam: (v, b) => {
+      const box = b.closest(".pick"), i = box.querySelector(".pick-in");
+      if (isPhone()) {
+        i.accept = "image/*";
+        i.setAttribute("capture", "environment");
+        i.click();
+      } else openWebcam(box);
+    },
+    pickfile: (v, b) => {
+      const i = b.closest(".pick").querySelector(".pick-in");
+      stopCam();
+      i.accept = i.dataset.accept;
+      i.removeAttribute("capture");
+      i.click();
+    },
+    camstop: () => stopCam(),
+    camsnap: (v, b) => {
+      const box = b.closest(".pick"), vid = box.querySelector("video");
+      if (!vid.videoWidth) return toast("The camera is still starting. Try again in a moment.", true);
+      const c = document.createElement("canvas");
+      c.width = vid.videoWidth;
+      c.height = vid.videoHeight;
+      c.getContext("2d").drawImage(vid, 0, 0);
+      c.toBlob((bl) => {
+        const dt = new DataTransfer();
+        dt.items.add(new File([bl], `Camera_${today()}_${hhmm().replace(":", "")}.jpg`, { type: "image/jpeg" }));
+        box.querySelector(".pick-in").files = dt.files;
+        stopCam();
+        showPicked(box);
+      }, "image/jpeg", 0.92);
+    }
+  });
+  document.addEventListener("change", (e) => {
+    if (e.target.classList.contains("pick-in")) showPicked(e.target.closest(".pick"));
+  });
+  Object.assign(H, {
+    ltpen: () => {
+      L.ed = true;
+      render();
+    },
+    ltdone: () => {
+      L.ed = false;
+      render();
+    },
+    ltreset: () => confirmDlg("Go back to the standard text?", "The changes you made in the preview will be lost.", "Use standard text", async () => {
+      L.text = null;
+      L.ed = false;
+    }),
+    ltedit: (v) => {
+      const l = letters.find((x) => x.id === v);
+      if (!l) return;
+      if (LE.id !== v) {
+        LE.id = v;
+        LE.text = l.body;
+      }
+      render();
+    },
+    ltcancel: () => {
+      LE.id = null;
+      render();
+    },
+    ltsave: () => run(async () => {
+      const id = LE.id, body = LE.text.trim();
+      if (!body) throw new Error("The letter is empty");
+      letters = await store.topList("letters");
+      const l = letters.find((x) => x.id === id);
+      if (!l || !canEditLetter(l)) {
+        LE.id = null;
+        throw new Error("This letter has already been issued, so it can no longer be changed");
+      }
+      await store.topPatch("letters", id, { body, editedBy: me.name, editedAt: (/* @__PURE__ */ new Date()).toISOString() });
+      LE.id = null;
+      letters = await store.topList("letters");
+      toast("Draft updated");
+    })
+  });
+  document.addEventListener("input", (e) => {
+    const k = e.target.dataset.i, v = e.target.value;
+    if (k === "ledit") LE.text = v;
+    if (k === "ltext") L.text = v;
+    if (k === "ltobs") {
+      if (L.text !== null) L.text = L.text.replace("Observation: " + (L.obs || OBS_PH), () => "Observation: " + (v || OBS_PH));
+      L.obs = v;
+      const el = $("ltprev");
+      if (el) el.innerHTML = ltPreview();
+    }
+  });
+  var SITE_SUBS = ["updates", "visits", "meas", "mom", "daily", "mat", "hind", "test", "docs"];
+  H.delsiteform = (v) => {
+    const s = site(v);
+    if (!s || !isAdmin()) return;
+    dlg("Delete project", `<input type="hidden" name="id" value="${esc(s.id)}"><p><b>${esc(s.name)}</b>, ${esc(s.place)} (${overall(s)}% complete) will be deleted with its activities, photos, drawings, daily reports, registers, visits, measurements, MoM, documents and draft letters.</p>
+    <p class="note">This cannot be undone. If you may need the data later, cancel and save the Record book first. Issued letters stay in the letter log.</p>
+    <label>Type the site name to confirm<input name="confirm" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${esc(s.name)}"></label>`, "delsite", "Delete project");
+  };
+  F.delsite = (f) => run(async () => {
+    const s = site(f.id), norm = (x) => x.trim().replace(/\s+/g, " ").toLowerCase();
+    if (!isAdmin()) throw new Error("Only the admin can delete a project");
+    if (!s) throw new Error("This project has already been deleted");
+    if (norm(f.confirm) !== norm(s.name)) throw new Error("The name does not match. Type the site name exactly as shown.");
+    if (!DEMO && navigator.onLine === false) throw new Error("No network connection");
+    const n = await deleteSite(s);
+    if (L.siteId === s.id) Object.assign(L, { siteId: "", act: 0, obs: "", text: null, ed: false });
+    delete sub[s.id];
+    visitsAll = [];
+    visitsAt = 0;
+    R.tab = "sites";
+    R.siteId = null;
+    closeDlg();
+    await refresh();
+    toast(n ? `Project deleted, but ${n} file${n > 1 ? "s" : ""} could not be removed from Storage` : "Project deleted", !!n);
+  });
+  async function deleteSite(s) {
+    let failed = 0;
+    const rm = async (path) => {
+      if (path) await store.removeFile(path).catch((e) => {
+        console.error(e);
+        failed++;
+      });
+    };
+    for (const name of SITE_SUBS) {
+      for (let list; (list = await store.subList(s.id, name, 200)).length; )
+        await Promise.all(list.map(async (x) => {
+          await rm(x.photo && x.photo.path);
+          await rm(x.file && x.file.path);
+          await store.subDel(s.id, name, x.id);
+        }));
+    }
+    for (const [slot, x] of Object.entries(s.draw || {})) {
+      await rm(x.path);
+      for (const h of x.hist || []) await rm(`sites/${s.id}/drawings/${slot}_R${h.rev}.pdf`);
+    }
+    const drafts = (await store.topList("letters", 5e3)).filter((l) => l.siteId === s.id && l.status !== "Issued");
+    await Promise.all(drafts.map((l) => store.topDel("letters", l.id)));
+    await store.delSite(s.id);
+    return failed;
+  }
   Object.assign(C, { fcat: (v) => {
     R.fc = v;
     render();
@@ -1551,6 +1773,7 @@ ${TERRITORY}`;
     const form = e.target.closest("form[data-f]");
     if (!form) return;
     e.preventDefault();
+    if (form.querySelector(".pick-cam video")) return toast("Take the photo or close the camera first", true);
     const f = {}, files = {};
     new FormData(form).forEach((v, k) => {
       if (v instanceof File) {
@@ -1678,7 +1901,7 @@ ${TERRITORY}`;
     <label>Unit<input name="unit" id="t-unit" value="${esc(TESTS[0][1])}"></label>
     <label>Verdict<select name="result">${opt("", "Work it out from the values")}${opt("Pass", "Pass")}${opt("Fail", "Fail")}${opt("Awaited", "Awaited")}</select></label>
     <label class="full">Testing agency / witnessed by<input name="agency" placeholder="e.g. KLE lab, TPIA, PMC"></label>
-    <label class="full">Test report (PDF or photo, optional)<input name="file" type="file" accept="application/pdf,image/*"></label></div>
+    ${picker("Test report (PDF or photo, optional)", { accept: "application/pdf,image/*" })}</div>
     <p class="note">For strength, compaction and insulation the result must be at least the specified value; for earthing resistance at most. For pressure tests choose the verdict.</p>`, "test", "Save");
   }
   function vDocs(s) {
@@ -1694,7 +1917,7 @@ ${TERRITORY}`;
     <label>Document date<input name="date" type="date" value="${today()}"></label>
     <label class="full">Title<input name="title" required placeholder="e.g. HESCOM sanction letter, RA bill 2"></label>
     <label class="full">Reference no (optional)<input name="ref"></label>
-    <label class="full">File (PDF, photo, Word or Excel, up to 25 MB)<input name="file" type="file" required accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx"></label></div>`, "doc", "Upload");
+    ${picker("File (PDF, photo, Word or Excel, up to 25 MB)", { req: true, accept: "application/pdf,image/*,.doc,.docx,.xls,.xlsx" })}</div>`, "doc", "Upload");
   }
   function loadXlsx() {
     if (window.XLSX) return Promise.resolve(window.XLSX);

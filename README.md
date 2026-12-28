@@ -1,6 +1,13 @@
-# NRO Tracker · PMC (v3.0)
+# NRO Tracker · PMC (v3.1)
 
 Progress tracker and complete site record for New Retail Outlets: PMC enters progress at site (maker), EO reviews (checker), TM gets an overview.
+
+## What's new in 3.1
+
+- **Delete project** (admin only): open the project > **Delete** > type the site name. Removes the project with all its records, photos, drawings, documents and draft letters. Issued letters stay in the letter log, so reference numbers are never reused.
+- **Edit the letter preview**: Letters > Preview > **Edit** changes the wording before saving or issuing; **Standard text** brings back the automatic wording. The EO and admin can also open a saved draft and edit it. Issued letters cannot be changed.
+- **Camera / Choose file**: every photo field (activity update, Add photo, test report, documents) has both buttons, on phones and on computers. On a computer, Camera uses the webcam.
+- No change to `firestore.rules` or `storage.rules`.
 
 ## What's new in 3.0 (merged with the old PMC portal)
 
@@ -98,7 +105,7 @@ From then on the PMC makes normal updates with photos.
 
 | Role | Can do |
 |---|---|
-| Admin | Everything, including user roles and progress entries on any site |
+| Admin | Everything, including deleting projects, user roles and progress entries on any site |
 | EO | Create and edit sites, map EO/SO/PMC, change activity scope, issue letters, add standard drawings, add and close MoM points, plan visits, mark PMC entries as reviewed, daily reports, registers, documents, import NRO list |
 | PMC | On any project: create projects, progress updates with photos, check in and out, measurements, MoM points, site drawings, visit plan, draft letters, daily reports, registers, documents |
 | TM | Read everything, change nothing; can print/download record books and reports |
